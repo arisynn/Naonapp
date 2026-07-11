@@ -42,8 +42,8 @@
         @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2); opacity: 0; } }
         .pulse-ring { position: absolute; width: 100%; height: 100%; border: 1.5px solid #0f172a; border-radius: 50%; animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
         
-        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .msg-enter { animation: slideUpMsg 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-enter { animation: slideUpMsg 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
         
         textarea { resize: none; overflow-y: auto; }
         textarea:focus { outline: none; }
@@ -56,11 +56,13 @@
         .premium-toggle { transition: all 0.2s ease; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; }
         .premium-toggle.active { border-color: #0f172a; background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
 
-        /* Swipe to reply styles */
         .chat-bubble-wrapper { transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1); will-change: transform; position: relative; }
         .reply-icon-bg { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, transform 0.2s; left: -45px; }
         
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Smooth shadow for call banner */
+        .call-banner-shadow { box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.3), 0 8px 10px -6px rgba(15, 23, 42, 0.3); }
     </style>
 </head>
 <body class="flex items-center justify-center antialiased selection:bg-slate-200 selection:text-primary">
@@ -87,7 +89,7 @@
                 <div class="flex flex-col items-center mb-10">
                     <div class="w-16 h-16 bg-primary text-white rounded-[20px] flex items-center justify-center mb-4 shadow-lg shadow-primary/20"><i class="ph-light ph-user-focus text-3xl"></i></div>
                     <h1 class="text-2xl font-bold tracking-tight text-primary">AnonBot</h1>
-                    <p class="text-secondary text-[13px] mt-1">Koneksi privat & profesional.</p>
+                    <p class="text-secondary text-[13px] mt-1">Koneksi privat, cepat & aman.</p>
                 </div>
                 
                 <div class="mb-6">
@@ -119,7 +121,7 @@
         <div id="chatScreen" class="screen flex-col bg-surface">
             
             <!-- Header -->
-            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-3 bg-white/95 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30 shadow-sm">
+            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-3 bg-white/95 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30 shadow-sm relative">
                 <button id="backBtn" class="p-2 text-secondary hover:text-primary active:bg-slate-100 rounded-full transition-colors z-10 flex items-center"><i class="ph-regular ph-caret-left text-2xl"></i></button>
                 
                 <div class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center">
@@ -136,17 +138,23 @@
             </div>
 
             <!-- Call Banner -->
-            <div id="callBanner" class="hidden absolute top-[70px] left-4 right-4 bg-primary text-white p-3 rounded-2xl flex items-center justify-between shadow-xl z-40 transition-all">
+            <div id="callBanner" class="hidden absolute top-[calc(env(safe-area-inset-top)+65px)] left-4 right-4 bg-primary text-white p-3.5 rounded-2xl flex items-center justify-between call-banner-shadow z-40 transition-all transform origin-top duration-300 scale-95 opacity-0">
                 <div class="flex items-center gap-3">
-                    <div id="callIconBg" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center animate-pulse">
-                        <i id="callIcon" class="ph-fill ph-phone-call text-xl text-white"></i>
+                    <div id="callIconBg" class="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center relative">
+                        <i id="callIcon" class="ph-fill ph-phone-call text-xl text-white relative z-10"></i>
+                        <div id="callRipple" class="absolute inset-0 rounded-full border border-white/30 animate-ping"></div>
                     </div>
-                    <div>
+                    <div class="flex flex-col">
                         <p id="callStatusText" class="font-semibold text-[14px] leading-tight">Memanggil...</p>
-                        <p id="callSubText" class="text-[11px] text-slate-400">Audio Terenkripsi P2P</p>
+                        <p id="callSubText" class="text-[11px] text-slate-300 mt-0.5 flex items-center gap-1">Audio Terenkripsi P2P</p>
                     </div>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex gap-2 items-center">
+                    <!-- Tombol Mute (Muncul saat connected) -->
+                    <button id="muteCallBtn" class="hidden w-10 h-10 bg-slate-700 hover:bg-slate-600 rounded-full flex items-center justify-center active:scale-95 transition-all">
+                        <i id="muteIcon" class="ph-fill ph-microphone text-white"></i>
+                    </button>
+                    
                     <button id="acceptCallBtn" class="hidden w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center active:scale-95 transition-transform"><i class="ph-bold ph-check text-white"></i></button>
                     <button id="endCallBtn" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center active:scale-95 transition-transform"><i class="ph-bold ph-phone-disconnect text-white"></i></button>
                 </div>
@@ -192,21 +200,23 @@
             </div>
 
             <!-- Input Area -->
-            <form id="chatForm" class="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-white border-t border-borderlight shrink-0 z-30 transition-opacity">
-                <div class="flex items-end gap-2">
-                    <div class="flex-1 bg-surface border border-borderlight rounded-2xl flex items-center px-4 py-1 min-h-[44px] transition-colors focus-within:border-slate-300 focus-within:bg-white">
-                        <textarea id="chatInput" rows="1" placeholder="Pesan..." autocomplete="off" disabled
-                            class="w-full bg-transparent text-[14.5px] text-primary placeholder:text-slate-400 max-h-24 py-2.5 disabled:opacity-50"></textarea>
-                    </div>
-                    <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-primary text-white rounded-2xl flex items-center justify-center shrink-0 disabled:bg-slate-100 disabled:text-slate-300 transition-colors self-end mb-[1px]">
-                        <i class="ph-fill ph-paper-plane-tilt text-xl"></i>
-                    </button>
+            <form id="chatForm" class="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-white border-t border-borderlight shrink-0 z-30 transition-opacity flex items-end gap-2">
+                <button type="button" class="w-9 h-11 flex items-center justify-center text-slate-400 hover:text-primary transition-colors shrink-0 mb-[1px]">
+                    <i class="ph ph-plus-circle text-[22px]"></i>
+                </button>
+                <div class="flex-1 bg-surface border border-borderlight rounded-2xl flex items-center px-4 py-1 min-h-[44px] transition-colors focus-within:border-slate-300 focus-within:bg-white shadow-inner shadow-slate-100">
+                    <textarea id="chatInput" rows="1" placeholder="Ketik pesan..." autocomplete="off" disabled
+                        class="w-full bg-transparent text-[14.5px] text-primary placeholder:text-slate-400 max-h-24 py-2.5 disabled:opacity-50"></textarea>
                 </div>
+                <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-primary text-white rounded-2xl flex items-center justify-center shrink-0 disabled:bg-slate-100 disabled:text-slate-300 transition-colors self-end mb-[1px]">
+                    <i class="ph-fill ph-paper-plane-tilt text-xl"></i>
+                </button>
             </form>
         </div>
     </div>
     
-    <audio id="remoteAudio" autoplay class="hidden"></audio>
+    <!-- Audio player untuk WebRTC -->
+    <audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
 
     <script>
         // --- KREDENSIAL ABLY ---
@@ -217,9 +227,19 @@
         let myGender = 'M'; let targetGender = 'A';
         let ably = null; let globalStatsChannel = null; let waitingChannel = null; let activeRoomChannel = null;
         let isSearching = false; let typingTimeout = null; let autoSkipTimer = null;
-        
         let replyingToText = null;
-        let callState = 'idle'; let peerConnection = null; let localStream = null;
+        
+        // --- WEBRTC STATE ---
+        let callState = 'idle'; // idle, calling, incoming, connected
+        let peerConnection = null; 
+        let localStream = null;
+        let pendingOffer = null;
+        let iceCandidateQueue = []; // Antrean untuk ICE candidates (Solusi bug no sound)
+        
+        // --- CALL TIMER STATE ---
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let isMuted = false;
 
         const els = {
             home: document.getElementById('homeScreen'), chat: document.getElementById('chatScreen'),
@@ -245,21 +265,14 @@
 
         // --- INIT ABLY ---
         ably = new Ably.Realtime({ key: ABLY_KEY, clientId: myId });
-        
-        // Global Stats (Menggunakan Channel Baru agar fresh)
         globalStatsChannel = ably.channels.get('global-anon-stats-v6');
         globalStatsChannel.presence.enter({ g: myGender });
         
         const updateLiveStats = () => {
             globalStatsChannel.presence.get((err, members) => {
                 if(err) return;
-                
-                // Hapus duplikat user jika ada tab ganda di HP yang sama
-                const uniqueMembers = [];
-                const seen = new Set();
-                for(let m of members) {
-                    if(!seen.has(m.clientId)) { seen.add(m.clientId); uniqueMembers.push(m); }
-                }
+                const uniqueMembers = []; const seen = new Set();
+                for(let m of members) { if(!seen.has(m.clientId)) { seen.add(m.clientId); uniqueMembers.push(m); } }
 
                 let mCount = 0, fCount = 0;
                 uniqueMembers.forEach(mbr => { if(mbr.data?.g === 'M') mCount++; else if(mbr.data?.g === 'F') fCount++; });
@@ -270,13 +283,10 @@
             });
         };
         globalStatsChannel.presence.subscribe(() => updateLiveStats());
-        setInterval(updateLiveStats, 3000); // Auto-refresh tiap 3 detik agar selalu akurat!
+        setInterval(updateLiveStats, 3000);
 
         ably.channels.get('anon-user-' + myId).subscribe('match-invite', (msg) => {
-            if (isSearching) {
-                isSearching = false; // Matikan segera agar tidak dobel
-                joinRoom(msg.data.roomId, msg.data.partnerGender);
-            }
+            if (isSearching) { isSearching = false; joinRoom(msg.data.roomId, msg.data.partnerGender); }
         });
 
         waitingChannel = ably.channels.get('bot-waiting-room-v6');
@@ -309,7 +319,7 @@
             }
         }
 
-        // --- FIXED MATCHMAKING LOGIC ---
+        // --- MATCHMAKING LOGIC ---
         document.getElementById('startBtn').addEventListener('click', startSearch);
         document.getElementById('nextBtn').addEventListener('click', () => { leaveCurrentRoom(); startSearch(); });
         document.getElementById('cancelSearchBtn').addEventListener('click', cancelSearch);
@@ -332,11 +342,9 @@
             waitingChannel.presence.get((err, members) => {
                 if(err || !isSearching) return;
                 const others = members.filter(m => m.clientId !== myId);
-                
                 for(let other of others) {
                     const data = other.data;
                     if(data && (targetGender === 'A' || targetGender === data.g) && (data.t === 'A' || data.t === myGender)) {
-                        // KUNCI PERBAIKAN: Gunakan Deterministic Room ID agar tidak bentrok
                         const roomId = 'room-' + [myId, other.clientId].sort().join('-');
                         initiateMatch(other.clientId, data.g, roomId);
                         return; 
@@ -351,7 +359,6 @@
             joinRoom(roomId, targetGenderVal);
         }
 
-        // --- ROOM CHAT ---
         function joinRoom(roomId, partnerGender) {
             isSearching = false; waitingChannel.presence.leave();
             activeRoomChannel = ably.channels.get(roomId);
@@ -375,26 +382,18 @@
                 if (msg.clientId !== myId) handleWebRTCSignal(msg.data);
             });
 
-            // FIXED AUTO-SKIP
             activeRoomChannel.presence.subscribe('leave', (member) => {
                 if (member.clientId !== myId) {
                     appendSystemMsg("PARTNER MENINGGALKAN OBROLAN");
                     setChatUIState('disconnected');
-                    
-                    // Otomatis mencari partner baru setelah 1.5 detik
-                    autoSkipTimer = setTimeout(() => { 
-                        if(activeRoomChannel) { 
-                            leaveCurrentRoom(); 
-                            startSearch(); 
-                        } 
-                    }, 1500); 
+                    autoSkipTimer = setTimeout(() => { if(activeRoomChannel) { leaveCurrentRoom(); startSearch(); } }, 1500); 
                 }
             });
         }
 
         function leaveCurrentRoom() {
             if (activeRoomChannel) {
-                endCall(false); 
+                endCall(false, false); 
                 activeRoomChannel.presence.leave();
                 activeRoomChannel.unsubscribe();
                 activeRoomChannel = null;
@@ -425,90 +424,61 @@
             cancelReply();
         });
 
-        // --- SWIPE TO REPLY LOGIC ---
+        // --- SWIPE TO REPLY ---
         function setupSwipeToReply(bubbleEl, textContent) {
             let startX = 0; let currentX = 0; let isSwiping = false;
-            
             bubbleEl.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; isSwiping = true; }, {passive: true});
-            
             bubbleEl.addEventListener('touchmove', (e) => {
                 if(!isSwiping) return;
-                currentX = e.touches[0].clientX;
-                const deltaX = currentX - startX;
-                
+                currentX = e.touches[0].clientX; const deltaX = currentX - startX;
                 if(deltaX > 0 && deltaX < 80) {
                     bubbleEl.style.transform = `translateX(${deltaX}px)`;
                     const icon = bubbleEl.querySelector('.reply-icon-bg');
-                    if(icon) {
-                        icon.style.opacity = Math.min(deltaX / 50, 1);
-                        icon.style.transform = `translateY(-50%) scale(${Math.min(0.5 + deltaX/100, 1)})`;
-                    }
+                    if(icon) { icon.style.opacity = Math.min(deltaX / 50, 1); icon.style.transform = `translateY(-50%) scale(${Math.min(0.5 + deltaX/100, 1)})`; }
                 }
             }, {passive: true});
-            
             bubbleEl.addEventListener('touchend', (e) => {
                 if(!isSwiping) return;
-                isSwiping = false;
-                const deltaX = currentX - startX;
-                
+                isSwiping = false; const deltaX = currentX - startX;
                 bubbleEl.style.transform = 'translateX(0)';
                 const icon = bubbleEl.querySelector('.reply-icon-bg');
                 if(icon) { icon.style.opacity = 0; icon.style.transform = 'translateY(-50%) scale(0.5)'; }
-                
                 if(deltaX > 50) triggerReply(textContent);
             });
         }
 
         function triggerReply(text) {
-            replyingToText = text;
-            els.replyTextPreview.textContent = text;
-            els.replyIndicator.classList.remove('hidden');
-            els.chatInput.focus();
+            replyingToText = text; els.replyTextPreview.textContent = text;
+            els.replyIndicator.classList.remove('hidden'); els.chatInput.focus();
         }
 
-        function cancelReply() {
-            replyingToText = null;
-            els.replyIndicator.classList.add('hidden');
-        }
+        function cancelReply() { replyingToText = null; els.replyIndicator.classList.add('hidden'); }
         els.cancelReplyBtn.addEventListener('click', cancelReply);
 
         function appendMessage(data, isMe) {
             const div = document.createElement('div');
             div.className = `chat-bubble flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-3 overflow-hidden relative`;
             
-            // --- PREMIUM REPLY BUBBLE UI ---
             let replyBlockHTML = '';
             if (data.replyTo) {
                 if (isMe) {
-                    replyBlockHTML = `
-                        <div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]">
-                            <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-white/30"></div>
-                            <div class="bg-white/10 pl-2.5 pr-2 py-1.5">
-                                <p class="font-semibold text-[10px] text-white/50 uppercase tracking-wide mb-0.5">Membalas</p>
-                                <p class="text-[13px] text-white/90 line-clamp-2 leading-snug">${data.replyTo}</p>
-                            </div>
-                        </div>`;
+                    replyBlockHTML = `<div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]"><div class="absolute left-0 top-0 bottom-0 w-[3px] bg-white/30"></div><div class="bg-white/10 pl-2.5 pr-2 py-1.5"><p class="font-semibold text-[10px] text-white/50 uppercase tracking-wide mb-0.5">Membalas</p><p class="text-[13px] text-white/90 line-clamp-2 leading-snug">${data.replyTo}</p></div></div>`;
                 } else {
-                    replyBlockHTML = `
-                        <div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]">
-                            <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-slate-300"></div>
-                            <div class="bg-slate-100/80 pl-2.5 pr-2 py-1.5">
-                                <p class="font-semibold text-[10px] text-slate-400 uppercase tracking-wide mb-0.5">Membalas</p>
-                                <p class="text-[13px] text-slate-700 line-clamp-2 leading-snug">${data.replyTo}</p>
-                            </div>
-                        </div>`;
+                    replyBlockHTML = `<div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]"><div class="absolute left-0 top-0 bottom-0 w-[3px] bg-slate-300"></div><div class="bg-slate-100/80 pl-2.5 pr-2 py-1.5"><p class="font-semibold text-[10px] text-slate-400 uppercase tracking-wide mb-0.5">Membalas</p><p class="text-[13px] text-slate-700 line-clamp-2 leading-snug">${data.replyTo}</p></div></div>`;
                 }
             }
+
+            // Tambahkan centang ganda biru jika pesan dari saya (Estetika)
+            const timeAndTick = isMe ? `${data.time} <i class="ph-bold ph-checks text-emerald-300 text-[11px] ml-1"></i>` : data.time;
 
             div.innerHTML = `
                 <div class="chat-bubble-wrapper relative flex items-center">
                     ${!isMe ? `<div class="reply-icon-bg"><i class="ph-bold ph-arrow-u-up-left text-secondary text-[16px]"></i></div>` : ''}
-                    
                     <div class="relative max-w-[80vw] sm:max-w-[300px] px-3.5 py-2.5 shadow-sm 
                         ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-[4px]' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-[4px]'}">
                         ${replyBlockHTML}
                         <div class="text-[14.5px] leading-[1.45] break-words">${data.text}</div>
-                        <div class="text-[9.5px] text-right mt-1 font-medium tracking-wide ${isMe ? 'text-slate-400' : 'text-slate-400'}">${data.time}</div>
+                        <div class="text-[9.5px] text-right mt-1 font-medium tracking-wide flex items-center justify-end ${isMe ? 'text-slate-300' : 'text-slate-400'}">${timeAndTick}</div>
                     </div>
                 </div>`;
             
@@ -519,10 +489,10 @@
             scrollToBottom();
         }
 
-        function appendSystemMsg(text) {
+        function appendSystemMsg(text, isAlert = false) {
             const div = document.createElement('div');
-            div.className = "sys-msg w-full flex items-center justify-center my-5 opacity-70";
-            div.innerHTML = `<div class="h-px bg-borderlight flex-1"></div><span class="px-3 text-[9.5px] text-secondary font-bold tracking-[0.1em] uppercase">${text}</span><div class="h-px bg-borderlight flex-1"></div>`;
+            div.className = "sys-msg w-full flex items-center justify-center my-4 opacity-80 msg-enter";
+            div.innerHTML = `<div class="h-px ${isAlert ? 'bg-rose-100' : 'bg-borderlight'} flex-1"></div><span class="px-3 text-[10px] ${isAlert ? 'text-rose-500' : 'text-slate-400'} font-bold tracking-[0.05em] uppercase text-center">${text}</span><div class="h-px ${isAlert ? 'bg-rose-100' : 'bg-borderlight'} flex-1"></div>`;
             els.msgList.insertBefore(div, els.typingIndicator);
             scrollToBottom();
         }
@@ -530,26 +500,75 @@
         function scrollToBottom() { setTimeout(() => { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }, 10); }
 
 
-        // --- WEBRTC (AUDIO CALL) LOGIC ---
+        // ==========================================
+        // --- WEBRTC (AUDIO CALL) FIXED LOGIC ---
+        // ==========================================
+        
+        function formatCallTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startCallTimer() {
+            callSeconds = 0;
+            document.getElementById('callSubText').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> 00:00`;
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                document.getElementById('callSubText').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> ${formatCallTime(callSeconds)}`;
+            }, 1000);
+        }
+
+        function stopCallTimer() {
+            clearInterval(callTimerInterval);
+            let finalTime = callSeconds > 0 ? formatCallTime(callSeconds) : "00:00";
+            callSeconds = 0;
+            return finalTime;
+        }
+
         function updateCallUI() {
             const banner = document.getElementById('callBanner'); const status = document.getElementById('callStatusText'); const sub = document.getElementById('callSubText');
             const iconBg = document.getElementById('callIconBg'); const icon = document.getElementById('callIcon'); const accBtn = document.getElementById('acceptCallBtn');
+            const muteBtn = document.getElementById('muteCallBtn'); const ripple = document.getElementById('callRipple');
 
-            if(callState === 'idle') { banner.classList.add('hidden'); return; }
+            if(callState === 'idle') { 
+                banner.classList.remove('scale-100', 'opacity-100');
+                banner.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => { if(callState === 'idle') banner.classList.add('hidden'); }, 300);
+                return; 
+            }
+            
             banner.classList.remove('hidden');
+            // Sedikit delay agar animasi scale bekerja setelah display block
+            setTimeout(() => { banner.classList.add('scale-100', 'opacity-100'); banner.classList.remove('scale-95', 'opacity-0'); }, 10);
             
             if(callState === 'calling' || callState === 'incoming') {
                 status.textContent = callState === 'calling' ? `Memanggil partner...` : `Panggilan Suara Masuk`;
                 sub.textContent = callState === 'calling' ? "Berdering" : "Terinkripsi P2P";
-                icon.className = 'ph-fill ph-phone-call text-xl text-white';
-                iconBg.className = `w-10 h-10 rounded-full flex items-center justify-center ${callState === 'calling' ? 'bg-slate-700 animate-pulse' : 'bg-emerald-500 animate-bounce'}`;
+                icon.className = 'ph-fill ph-phone-call text-xl text-white relative z-10';
+                iconBg.className = 'w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center relative';
+                ripple.className = 'absolute inset-0 rounded-full border-2 border-white/30 animate-ping';
+                
                 accBtn.classList.toggle('hidden', callState === 'calling');
+                muteBtn.classList.add('hidden');
             } 
             else if(callState === 'connected') {
-                status.textContent = `Sedang Bicara`; sub.textContent = `Koneksi Aman`;
-                icon.className = 'ph-fill ph-microphone text-xl text-white';
-                iconBg.className = 'w-10 h-10 rounded-full bg-rose-500 flex items-center justify-center';
+                status.textContent = `Sedang Berbicara`;
+                icon.className = 'ph-fill ph-microphone text-xl text-white relative z-10';
+                iconBg.className = 'w-11 h-11 rounded-full bg-primary flex items-center justify-center relative';
+                ripple.className = 'hidden';
+                
                 accBtn.classList.add('hidden');
+                muteBtn.classList.remove('hidden');
+            }
+        }
+
+        // SOLUSI BUG: Memproses kandidat ICE yang masuk terlalu cepat
+        async function processIceQueue() {
+            while (iceCandidateQueue.length > 0) {
+                const candidate = iceCandidateQueue.shift();
+                try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); } 
+                catch (e) { console.error("Error adding queued ICE:", e); }
             }
         }
 
@@ -557,50 +576,119 @@
             if (s.type === 'offer' && callState === 'idle') {
                 callState = 'incoming'; pendingOffer = s.sdp; updateCallUI();
             } 
-            else if (s.type === 'answer' && peerConnection) { await peerConnection.setRemoteDescription(new RTCSessionDescription(s.sdp)); callState = 'connected'; updateCallUI(); } 
-            else if (s.type === 'ice-candidate' && peerConnection && peerConnection.remoteDescription) { await peerConnection.addIceCandidate(new RTCIceCandidate(s.candidate)); } 
-            else if (s.type === 'hangup') { endCall(false); }
+            else if (s.type === 'answer' && peerConnection) { 
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(s.sdp)); 
+                await processIceQueue(); // Proses antrean setelah deskripsi di set
+                callState = 'connected'; updateCallUI(); startCallTimer();
+            } 
+            else if (s.type === 'ice-candidate') { 
+                if (peerConnection && peerConnection.remoteDescription) { 
+                    try { await peerConnection.addIceCandidate(new RTCIceCandidate(s.candidate)); } catch(e){}
+                } else {
+                    // Jika SDP belum siap, masukkan ke antrean! (Ini perbaikan utamanya)
+                    iceCandidateQueue.push(s.candidate);
+                }
+            } 
+            else if (s.type === 'hangup') { 
+                endCall(false, true); 
+            }
         }
 
         function createPC() {
+            iceCandidateQueue = []; // Reset antrean
             const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-            pc.ontrack = (e) => { if (document.getElementById('remoteAudio')) document.getElementById('remoteAudio').srcObject = e.streams[0]; };
-            pc.onicecandidate = (e) => { if (e.candidate && activeRoomChannel) activeRoomChannel.publish('webrtc-signal', { type: 'ice-candidate', candidate: e.candidate }); };
+            
+            // SOLUSI BUG AUDIO: Pastikan di-play
+            pc.ontrack = (e) => { 
+                const audioEl = document.getElementById('remoteAudio');
+                if (audioEl) { 
+                    audioEl.srcObject = e.streams[0]; 
+                    // Paksa play agar browser tidak nge-block
+                    audioEl.play().catch(err => console.log("Auto-play ditahan browser, butuh interaksi:", err));
+                } 
+            };
+            
+            pc.onicecandidate = (e) => { 
+                if (e.candidate && activeRoomChannel) {
+                    activeRoomChannel.publish('webrtc-signal', { type: 'ice-candidate', candidate: e.candidate }); 
+                }
+            };
             return peerConnection = pc;
         }
 
+        // Pemanggil
         els.callBtn.addEventListener('click', async () => {
-            if(!activeRoomChannel) return;
+            if(!activeRoomChannel || callState !== 'idle') return;
             callState = 'calling'; updateCallUI();
             try {
                 localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const pc = createPC(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
                 const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
                 activeRoomChannel.publish('webrtc-signal', { type: 'offer', sdp: offer });
-            } catch(e) { alert("Izin mikrofon ditolak!"); endCall(); }
+                appendSystemMsg("ANDA MEMULAI PANGGILAN SUARA");
+            } catch(e) { alert("Izin mikrofon ditolak! Izinkan di pengaturan browser."); endCall(); }
         });
 
+        // Penerima
         document.getElementById('acceptCallBtn').addEventListener('click', async () => {
             try {
                 localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const pc = createPC(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                
                 await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
                 const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
                 activeRoomChannel.publish('webrtc-signal', { type: 'answer', sdp: answer });
-                callState = 'connected'; updateCallUI();
-            } catch(e) { alert("Gagal akses media!"); endCall(); }
+                
+                await processIceQueue(); // Proses ICE yang tertunda
+                
+                callState = 'connected'; updateCallUI(); startCallTimer();
+                appendSystemMsg("PANGGILAN SUARA TERHUBUNG");
+            } catch(e) { alert("Gagal mengakses media/mikrofon!"); endCall(); }
         });
 
-        function endCall(send = true) {
+        // Fungsi Mute
+        document.getElementById('muteCallBtn').addEventListener('click', () => {
+            if(localStream) {
+                isMuted = !isMuted;
+                localStream.getAudioTracks()[0].enabled = !isMuted;
+                const muteIcon = document.getElementById('muteIcon');
+                if(isMuted) {
+                    muteIcon.className = "ph-fill ph-microphone-slash text-rose-400";
+                    document.getElementById('muteCallBtn').classList.add('bg-slate-800');
+                } else {
+                    muteIcon.className = "ph-fill ph-microphone text-white";
+                    document.getElementById('muteCallBtn').classList.remove('bg-slate-800');
+                }
+            }
+        });
+
+        // Akhiri panggilan
+        function endCall(sendSignal = true, showMsg = false) {
+            let duration = "00:00";
+            if (callState === 'connected') { duration = stopCallTimer(); }
+            
             if(peerConnection) { peerConnection.close(); peerConnection = null; }
             if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+            
             document.getElementById('remoteAudio').srcObject = null; 
-            if(send && activeRoomChannel) activeRoomChannel.publish('webrtc-signal', { type: 'hangup' });
+            iceCandidateQueue = [];
+            isMuted = false;
+            
+            if(sendSignal && activeRoomChannel && callState !== 'idle') {
+                activeRoomChannel.publish('webrtc-signal', { type: 'hangup' });
+            }
+            
+            // Tampilkan pesan sistem jika panggilan sebelumnya terhubung
+            if (callState === 'connected') {
+                appendSystemMsg(`PANGGILAN BERAKHIR (${duration})`, true);
+            } else if (showMsg && callState === 'calling') {
+                appendSystemMsg("PANGGILAN DITOLAK / TIDAK DIJAWAB", true);
+            }
+
             callState = 'idle'; pendingOffer = null; updateCallUI();
         }
-        document.getElementById('endCallBtn').addEventListener('click', () => endCall(true));
+        document.getElementById('endCallBtn').addEventListener('click', () => endCall(true, true));
 
     </script>
 </body>
 </html>
-
