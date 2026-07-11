@@ -5,13 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>AnonBot - Professional Anonymous Chat</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Ably SDK -->
     <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
-    <!-- Phosphor Icons (Regular & Light weights for a premium look) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Google Fonts (Inter) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <script>
@@ -19,10 +15,8 @@
             theme: {
                 extend: {
                     colors: { 
-                        primary: '#0f172a', /* Slate 900 */
-                        secondary: '#475569', /* Slate 600 */
-                        surface: '#f8fafc', /* Slate 50 */
-                        borderlight: '#e2e8f0' /* Slate 200 */
+                        primary: '#0f172a', secondary: '#475569', surface: '#f8fafc', borderlight: '#e2e8f0',
+                        brand: { 50: '#f0f9ff', 500: '#0ea5e9' } // Subtle blue for call
                     },
                     fontFamily: { sans: ['Inter', 'sans-serif'] }
                 }
@@ -31,7 +25,7 @@
     </script>
     
     <style>
-        body { background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; color: #0f172a; }
+        body { background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; color: #0f172a; overflow: hidden; }
         .app-container { width: 100%; height: 100dvh; background-color: #ffffff; position: relative; overflow: hidden; }
         
         @media (min-width: 640px) { 
@@ -45,7 +39,6 @@
         .screen.active { transform: translateX(0); opacity: 1; z-index: 20; pointer-events: auto; }
         .screen.exit-left { transform: translateX(-20%); opacity: 0; }
 
-        /* Minimalist Searching Animation */
         @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2); opacity: 0; } }
         .pulse-ring { position: absolute; width: 100%; height: 100%; border: 1.5px solid #0f172a; border-radius: 50%; animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
         
@@ -55,28 +48,29 @@
         textarea { resize: none; overflow-y: auto; }
         textarea:focus { outline: none; }
         
-        /* Typing Dots Animation - Premium Style */
         .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
         @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
 
-        /* Premium Radio/Toggle Styles */
         .premium-toggle { transition: all 0.2s ease; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; }
         .premium-toggle.active { border-color: #0f172a; background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
+
+        /* Swipe to reply styles */
+        .chat-bubble-wrapper { transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1); will-change: transform; position: relative; }
+        .reply-icon-bg { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; left: -45px; }
+        
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     </style>
 </head>
 <body class="flex items-center justify-center antialiased selection:bg-slate-200 selection:text-primary">
 
     <div class="app-container">
-        
         <!-- ========================================== -->
-        <!-- 1. LAYAR HOME (PILIH GENDER) -->
+        <!-- 1. LAYAR HOME -->
         <!-- ========================================== -->
         <div id="homeScreen" class="screen active justify-center px-6 overflow-y-auto hide-scrollbar pb-10 relative">
             <div class="w-full pt-8">
-                
-                <!-- Live Stats Header -->
                 <div class="flex justify-center mb-10">
                     <div class="bg-surface border border-borderlight px-4 py-2 rounded-full flex items-center gap-3 shadow-sm">
                         <div class="flex items-center gap-1.5">
@@ -84,57 +78,31 @@
                             <span id="totalOnline" class="text-[11px] font-semibold text-secondary tracking-wide">... ONLINE</span>
                         </div>
                         <div class="w-px h-3 bg-borderlight"></div>
-                        <div class="flex items-center gap-1">
-                            <i class="ph ph-gender-male text-secondary text-sm"></i>
-                            <span id="maleOnline" class="text-[11px] font-medium text-secondary">0</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <i class="ph ph-gender-female text-secondary text-sm"></i>
-                            <span id="femaleOnline" class="text-[11px] font-medium text-secondary">0</span>
-                        </div>
+                        <div class="flex items-center gap-1"><i class="ph ph-gender-male text-secondary text-sm"></i><span id="maleOnline" class="text-[11px] font-medium text-secondary">0</span></div>
+                        <div class="flex items-center gap-1"><i class="ph ph-gender-female text-secondary text-sm"></i><span id="femaleOnline" class="text-[11px] font-medium text-secondary">0</span></div>
                     </div>
                 </div>
 
-                <!-- Minimalist Logo -->
                 <div class="flex flex-col items-center mb-10">
-                    <div class="w-16 h-16 bg-primary text-white rounded-[20px] flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
-                        <i class="ph-light ph-user-focus text-3xl"></i>
-                    </div>
+                    <div class="w-16 h-16 bg-primary text-white rounded-[20px] flex items-center justify-center mb-4 shadow-lg shadow-primary/20"><i class="ph-light ph-user-focus text-3xl"></i></div>
                     <h1 class="text-2xl font-bold tracking-tight text-primary">AnonBot</h1>
                     <p class="text-secondary text-[13px] mt-1">Koneksi privat & profesional.</p>
                 </div>
                 
-                <!-- Identitas Kamu -->
                 <div class="mb-6">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2.5 px-1">Identitas Anda</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <button onclick="setMyGender('M')" id="my-M" class="premium-toggle active flex items-center justify-center gap-2 p-3.5 rounded-xl">
-                            <i class="ph ph-gender-male text-lg"></i>
-                            <span class="text-[13px] font-semibold">Pria</span>
-                        </button>
-                        <button onclick="setMyGender('F')" id="my-F" class="premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl">
-                            <i class="ph ph-gender-female text-lg"></i>
-                            <span class="text-[13px] font-semibold">Wanita</span>
-                        </button>
+                        <button onclick="setMyGender('M')" id="my-M" class="premium-toggle active flex items-center justify-center gap-2 p-3.5 rounded-xl"><i class="ph ph-gender-male text-lg"></i><span class="text-[13px] font-semibold">Pria</span></button>
+                        <button onclick="setMyGender('F')" id="my-F" class="premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl"><i class="ph ph-gender-female text-lg"></i><span class="text-[13px] font-semibold">Wanita</span></button>
                     </div>
                 </div>
 
-                <!-- Mencari -->
                 <div class="mb-10">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2.5 px-1">Mencari Pasangan</p>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setTargetGender('F')" id="target-F" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1">
-                            <i class="ph ph-gender-female text-lg"></i>
-                            <span class="text-[11px] font-semibold tracking-wide">WANITA</span>
-                        </button>
-                        <button onclick="setTargetGender('M')" id="target-M" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1">
-                            <i class="ph ph-gender-male text-lg"></i>
-                            <span class="text-[11px] font-semibold tracking-wide">PRIA</span>
-                        </button>
-                        <button onclick="setTargetGender('A')" id="target-A" class="premium-toggle active flex flex-col items-center justify-center py-3 rounded-xl gap-1">
-                            <i class="ph ph-users text-lg"></i>
-                            <span class="text-[11px] font-semibold tracking-wide">BEBAS</span>
-                        </button>
+                        <button onclick="setTargetGender('F')" id="target-F" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1"><i class="ph ph-gender-female text-lg"></i><span class="text-[11px] font-semibold tracking-wide">WANITA</span></button>
+                        <button onclick="setTargetGender('M')" id="target-M" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1"><i class="ph ph-gender-male text-lg"></i><span class="text-[11px] font-semibold tracking-wide">PRIA</span></button>
+                        <button onclick="setTargetGender('A')" id="target-A" class="premium-toggle active flex flex-col items-center justify-center py-3 rounded-xl gap-1"><i class="ph ph-users text-lg"></i><span class="text-[11px] font-semibold tracking-wide">BEBAS</span></button>
                     </div>
                 </div>
                 
@@ -149,44 +117,55 @@
         <!-- ========================================== -->
         <div id="chatScreen" class="screen flex-col bg-surface">
             
-            <!-- Header Chat (Ultra Clean) -->
-            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-4 bg-white/90 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30">
-                <button id="backBtn" class="p-2 -ml-2 text-secondary hover:text-primary active:bg-slate-100 rounded-full transition-colors z-10 flex items-center">
-                    <i class="ph-regular ph-caret-left text-2xl"></i>
-                </button>
+            <!-- Header -->
+            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-3 bg-white/95 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30">
+                <button id="backBtn" class="p-2 text-secondary hover:text-primary active:bg-slate-100 rounded-full transition-colors z-10 flex items-center"><i class="ph-regular ph-caret-left text-2xl"></i></button>
                 
                 <div class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center">
-                    <h2 class="font-semibold text-[15px] text-primary tracking-tight flex items-center gap-1.5">
-                        <i class="ph-fill ph-lock-key text-[12px] text-slate-300"></i> AnonBot
-                    </h2>
+                    <h2 class="font-semibold text-[15px] text-primary tracking-tight flex items-center gap-1.5"><i class="ph-fill ph-lock-key text-[12px] text-slate-300"></i> AnonBot</h2>
                     <p id="chatStatus" class="text-[11px] font-medium text-slate-400 transition-all">Menyiapkan koneksi...</p>
                 </div>
                 
-                <button id="nextBtn" class="hidden px-3.5 h-8 flex items-center justify-center bg-white border border-borderlight text-secondary hover:text-primary hover:bg-slate-50 font-medium text-[12px] rounded-full active:scale-95 transition-all z-10 shadow-sm">
-                    Lewati <i class="ph-bold ph-fast-forward ml-1.5 text-[10px]"></i>
-                </button>
+                <div class="flex items-center gap-1 z-10">
+                    <button id="callBtn" class="hidden w-9 h-9 flex items-center justify-center text-primary active:bg-slate-100 rounded-full transition-colors"><i class="ph ph-phone text-[20px]"></i></button>
+                    <button id="nextBtn" class="hidden px-3 h-8 flex items-center justify-center bg-white border border-borderlight text-secondary hover:text-primary hover:bg-slate-50 font-medium text-[12px] rounded-full active:scale-95 transition-all shadow-sm">
+                        Skip <i class="ph-bold ph-fast-forward ml-1.5 text-[10px]"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- Pesan / Loading Area -->
-            <div id="messagesContainer" class="flex-1 overflow-y-auto hide-scrollbar px-4 py-4 flex flex-col z-10 relative">
+            <!-- Call Banner -->
+            <div id="callBanner" class="hidden absolute top-[70px] left-4 right-4 bg-primary text-white p-3 rounded-2xl flex items-center justify-between shadow-xl z-40 transition-all">
+                <div class="flex items-center gap-3">
+                    <div id="callIconBg" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center animate-pulse">
+                        <i id="callIcon" class="ph-fill ph-phone-call text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <p id="callStatusText" class="font-semibold text-[14px] leading-tight">Memanggil...</p>
+                        <p id="callSubText" class="text-[11px] text-slate-400">Audio Terenkripsi P2P</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="acceptCallBtn" class="hidden w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center active:scale-95 transition-transform"><i class="ph-bold ph-check text-white"></i></button>
+                    <button id="endCallBtn" class="w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center active:scale-95 transition-transform"><i class="ph-bold ph-phone-disconnect text-white"></i></button>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto hide-scrollbar px-4 py-4 flex flex-col z-10 relative overflow-x-hidden">
                 
-                <!-- Searching UI Minimalist -->
+                <!-- Searching UI -->
                 <div id="searchUI" class="flex-1 flex flex-col items-center justify-center text-center hidden">
                     <div class="w-20 h-20 relative flex items-center justify-center mb-8">
-                        <div class="pulse-ring"></div>
-                        <div class="pulse-ring" style="animation-delay: 0.75s;"></div>
-                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center relative z-10 shadow-lg shadow-primary/20">
-                            <i class="ph-light ph-magnifying-glass text-white text-xl"></i>
-                        </div>
+                        <div class="pulse-ring"></div><div class="pulse-ring" style="animation-delay: 0.75s;"></div>
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center relative z-10 shadow-lg shadow-primary/20"><i class="ph-light ph-magnifying-glass text-white text-xl"></i></div>
                     </div>
                     <h3 class="text-primary font-semibold text-[16px] tracking-tight mb-1">Mencari Pasangan</h3>
                     <p id="searchSubText" class="text-secondary text-[13px]">Mengamankan koneksi acak...</p>
-                    <button id="cancelSearchBtn" class="mt-8 px-5 py-2.5 rounded-full bg-white border border-borderlight text-secondary text-[12px] font-semibold active:bg-slate-50 transition-colors shadow-sm">
-                        Batalkan
-                    </button>
+                    <button id="cancelSearchBtn" class="mt-8 px-5 py-2.5 rounded-full bg-white border border-borderlight text-secondary text-[12px] font-semibold active:bg-slate-50 transition-colors shadow-sm">Batalkan</button>
                 </div>
 
-                <!-- Chat Area -->
+                <!-- Chat List -->
                 <div id="messagesList" class="flex flex-col mt-auto w-full pb-2">
                     <!-- Typing Indicator -->
                     <div id="typingIndicator" class="hidden flex w-full justify-start mb-2 mt-1 msg-enter">
@@ -197,6 +176,15 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Reply Indicator (Input) -->
+            <div id="replyIndicator" class="hidden bg-surface border-t border-borderlight px-4 py-2.5 flex items-center justify-between z-20">
+                <div class="flex flex-col border-l-2 border-primary pl-2.5 w-[90%]">
+                    <span class="text-[10px] font-bold text-primary mb-0.5">Membalas pesan</span>
+                    <span id="replyTextPreview" class="text-[13px] text-secondary truncate">...</span>
+                </div>
+                <button id="cancelReplyBtn" class="p-1.5 text-slate-400 hover:text-primary rounded-full"><i class="ph-bold ph-x text-sm"></i></button>
             </div>
 
             <!-- Input Area -->
@@ -213,39 +201,35 @@
             </form>
         </div>
     </div>
+    
+    <audio id="remoteAudio" autoplay class="hidden"></audio>
 
-    <!-- ========================================== -->
-    <!-- LOGIKA JAVASCRIPT -->
-    <!-- ========================================== -->
     <script>
         // --- KREDENSIAL ABLY ---
         const ABLY_KEY = '4opURQ.FVPiqg:z5W8zQxWoBNlXmlAXvOv4Bz1bmn_ISnFucJGpjFijS8';
         
-        // --- STATE APLIKASI ---
+        // --- STATE ---
         const myId = Math.random().toString(36).substring(2, 12);
-        let myGender = 'M';
-        let targetGender = 'A';
+        let myGender = 'M'; let targetGender = 'A';
+        let ably = null; let globalStatsChannel = null; let waitingChannel = null; let activeRoomChannel = null;
+        let isSearching = false; let typingTimeout = null; let autoSkipTimer = null;
         
-        let ably = null;
-        let globalStatsChannel = null;
-        let myPersonalChannel = null;
-        let waitingChannel = null;
-        let activeRoomChannel = null;
-        
-        let isSearching = false;
-        let typingTimeout = null;
-        let autoSkipTimer = null;
+        // State Reply
+        let replyingToText = null;
+
+        // State Call
+        let callState = 'idle'; let peerConnection = null; let localStream = null;
 
         const els = {
             home: document.getElementById('homeScreen'), chat: document.getElementById('chatScreen'),
-            searchUI: document.getElementById('searchUI'), searchSub: document.getElementById('searchSubText'),
-            msgList: document.getElementById('messagesList'), msgContainer: document.getElementById('messagesContainer'),
+            searchUI: document.getElementById('searchUI'), msgList: document.getElementById('messagesList'), msgContainer: document.getElementById('messagesContainer'),
             chatInput: document.getElementById('chatInput'), sendBtn: document.getElementById('sendBtn'),
-            chatStatus: document.getElementById('chatStatus'), nextBtn: document.getElementById('nextBtn'),
-            typingIndicator: document.getElementById('typingIndicator')
+            chatStatus: document.getElementById('chatStatus'), nextBtn: document.getElementById('nextBtn'), callBtn: document.getElementById('callBtn'),
+            typingIndicator: document.getElementById('typingIndicator'),
+            replyIndicator: document.getElementById('replyIndicator'), replyTextPreview: document.getElementById('replyTextPreview'), cancelReplyBtn: document.getElementById('cancelReplyBtn')
         };
 
-        // --- GENDER UI LOGIC (Premium Toggles) ---
+        // --- GENDER UI LOGIC ---
         function setMyGender(g) {
             myGender = g;
             document.getElementById('my-M').className = `premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl ${g === 'M' ? 'active' : ''}`;
@@ -255,199 +239,144 @@
 
         function setTargetGender(g) {
             targetGender = g;
-            ['M', 'F', 'A'].forEach(val => {
-                document.getElementById(`target-${val}`).className = `premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1 ${val === g ? 'active' : ''}`;
-            });
+            ['M', 'F', 'A'].forEach(val => { document.getElementById(`target-${val}`).className = `premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1 ${val === g ? 'active' : ''}`; });
         }
 
-        // --- INISIALISASI ABLY & LIVE STATS ---
+        // --- INIT ABLY ---
         ably = new Ably.Realtime({ key: ABLY_KEY, clientId: myId });
-        
-        globalStatsChannel = ably.channels.get('global-anon-stats-v3'); // v3 for clean version
+        globalStatsChannel = ably.channels.get('global-anon-stats-v4');
         globalStatsChannel.presence.enter({ g: myGender });
         
-        const updateLiveStats = () => {
+        globalStatsChannel.presence.subscribe(() => {
             globalStatsChannel.presence.get((err, members) => {
                 if(err) return;
-                let m = 0; let f = 0;
-                members.forEach(member => {
-                    if(member.data && member.data.g === 'M') m++;
-                    else if(member.data && member.data.g === 'F') f++;
-                });
+                let m = 0, f = 0;
+                members.forEach(mbr => { if(mbr.data?.g === 'M') m++; else if(mbr.data?.g === 'F') f++; });
                 document.getElementById('totalOnline').textContent = `${members.length} ONLINE`;
-                document.getElementById('maleOnline').textContent = m;
-                document.getElementById('femaleOnline').textContent = f;
+                document.getElementById('maleOnline').textContent = m; document.getElementById('femaleOnline').textContent = f;
             });
-        };
-        globalStatsChannel.presence.subscribe(() => updateLiveStats());
-        setTimeout(updateLiveStats, 500); // initial fetch
+        });
 
-        myPersonalChannel = ably.channels.get('anon-user-' + myId);
-        myPersonalChannel.subscribe('match-invite', (msg) => {
+        // Undangan Match 
+        ably.channels.get('anon-user-' + myId).subscribe('match-invite', (msg) => {
             if (isSearching) joinRoom(msg.data.roomId, msg.data.partnerGender);
         });
 
-        waitingChannel = ably.channels.get('bot-waiting-room-v3');
-        waitingChannel.presence.subscribe('enter', () => {
-            if (isSearching) checkMatches();
-        });
+        waitingChannel = ably.channels.get('bot-waiting-room-v4');
+        waitingChannel.presence.subscribe('enter', () => { if (isSearching) checkMatches(); });
 
-
-        // --- MANAJEMEN LAYAR & UI CHAT ---
+        // --- SCREEN & UI MANAGEMENT ---
         function switchScreen(toChat) {
             if(toChat) { els.home.classList.add('exit-left'); els.chat.classList.add('active'); } 
             else { els.home.classList.remove('exit-left'); els.chat.classList.remove('active'); }
         }
 
-        function setChatUIState(state, data = null) {
-            clearTimeout(autoSkipTimer);
-            hideTypingIndicator();
+        function setChatUIState(state) {
+            clearTimeout(autoSkipTimer); hideTypingIndicator(); endCall(false); // Reset call state
 
             if(state === 'searching') {
-                els.searchUI.classList.remove('hidden'); 
-                els.msgList.style.display = 'none'; 
-                els.chatInput.disabled = true; els.sendBtn.disabled = true; els.nextBtn.classList.add('hidden');
-                
-                els.chatStatus.textContent = "Mencari jaringan...";
-                els.chatStatus.className = "text-[11px] font-medium text-slate-400 animate-pulse";
-                
-                const tName = targetGender === 'M' ? 'Pria' : targetGender === 'F' ? 'Wanita' : 'Pria/Wanita';
-                els.searchSub.textContent = `Menghubungkan dengan ${tName}...`;
+                els.searchUI.classList.remove('hidden'); els.msgList.style.display = 'none'; 
+                els.chatInput.disabled = true; els.sendBtn.disabled = true; els.nextBtn.classList.add('hidden'); els.callBtn.classList.add('hidden');
+                els.chatStatus.textContent = "Mencari jaringan..."; els.chatStatus.className = "text-[11px] font-medium text-slate-400 animate-pulse";
+                document.getElementById('searchSubText').textContent = `Menghubungkan dengan ${targetGender === 'M' ? 'Pria' : targetGender === 'F' ? 'Wanita' : 'Pria/Wanita'}...`;
             } 
             else if (state === 'connected') {
-                els.searchUI.classList.add('hidden'); 
-                els.msgList.style.display = 'flex'; 
-                els.chatInput.disabled = false; els.nextBtn.classList.remove('hidden');
-                els.chatInput.focus();
-                
+                els.searchUI.classList.add('hidden'); els.msgList.style.display = 'flex'; 
+                els.chatInput.disabled = false; els.nextBtn.classList.remove('hidden'); els.callBtn.classList.remove('hidden');
                 els.chatStatus.innerHTML = '<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full inline-block mr-1"></span> Terhubung';
                 els.chatStatus.className = "text-[11px] font-medium text-slate-500 flex items-center justify-center";
             }
             else if (state === 'disconnected') {
-                els.chatInput.disabled = true; els.sendBtn.disabled = true;
-                els.chatStatus.textContent = "Koneksi terputus";
-                els.chatStatus.className = "text-[11px] font-medium text-rose-500";
+                els.chatInput.disabled = true; els.sendBtn.disabled = true; els.callBtn.classList.add('hidden');
+                els.chatStatus.textContent = "Koneksi terputus"; els.chatStatus.className = "text-[11px] font-medium text-rose-500";
             }
         }
 
-
-        // --- LOGIKA MATCHMAKING ---
+        // --- MATCHMAKING ---
         document.getElementById('startBtn').addEventListener('click', startSearch);
         document.getElementById('nextBtn').addEventListener('click', () => { leaveCurrentRoom(); startSearch(); });
         document.getElementById('cancelSearchBtn').addEventListener('click', cancelSearch);
         document.getElementById('backBtn').addEventListener('click', () => {
-            clearTimeout(autoSkipTimer);
-            if(isSearching) cancelSearch(); else { leaveCurrentRoom(); switchScreen(false); }
+            clearTimeout(autoSkipTimer); if(isSearching) cancelSearch(); else { leaveCurrentRoom(); switchScreen(false); }
         });
 
         function startSearch() {
             if(isSearching) return;
-            isSearching = true;
-            
-            const msgs = els.msgList.querySelectorAll('.chat-bubble, .sys-msg');
-            msgs.forEach(m => m.remove());
-            
-            switchScreen(true);
-            setChatUIState('searching');
-
-            waitingChannel.presence.enter({ g: myGender, t: targetGender }, (err) => {
-                if(!err) checkMatches();
-            });
+            isSearching = true; cancelReply();
+            els.msgList.querySelectorAll('.chat-bubble, .sys-msg').forEach(m => m.remove());
+            switchScreen(true); setChatUIState('searching');
+            waitingChannel.presence.enter({ g: myGender, t: targetGender }, (err) => { if(!err) checkMatches(); });
         }
 
-        function cancelSearch() {
-            isSearching = false;
-            waitingChannel.presence.leave();
-            switchScreen(false);
-        }
+        function cancelSearch() { isSearching = false; waitingChannel.presence.leave(); switchScreen(false); }
 
         function checkMatches() {
             if(!isSearching) return;
             waitingChannel.presence.get((err, members) => {
                 if(err || !isSearching) return;
-                
                 const others = members.filter(m => m.clientId !== myId);
                 for(let other of others) {
                     const data = other.data;
-                    if(data) {
-                        const matchG = (targetGender === 'A' || targetGender === data.g);
-                        const matchT = (data.t === 'A' || data.t === myGender);
-                        
-                        if (matchG && matchT) {
-                            if (myId > other.clientId) initiateMatch(other.clientId, data.g);
-                            return; 
-                        }
+                    if(data && (targetGender === 'A' || targetGender === data.g) && (data.t === 'A' || data.t === myGender)) {
+                        if (myId > other.clientId) initiateMatch(other.clientId, data.g);
+                        return; 
                     }
                 }
             });
         }
 
         function initiateMatch(targetId, targetGenderVal) {
-            isSearching = false;
-            waitingChannel.presence.leave(); 
+            isSearching = false; waitingChannel.presence.leave(); 
             const roomId = 'room-' + myId + '-' + targetId;
             ably.channels.get('anon-user-' + targetId).publish('match-invite', { roomId: roomId, partnerGender: myGender });
             joinRoom(roomId, targetGenderVal);
         }
 
-
-        // --- MANAJEMEN RUANG CHAT ---
+        // --- ROOM CHAT ---
         function joinRoom(roomId, partnerGender) {
-            isSearching = false;
-            waitingChannel.presence.leave();
-            
+            isSearching = false; waitingChannel.presence.leave();
             activeRoomChannel = ably.channels.get(roomId);
             activeRoomChannel.presence.enter('connected');
             
-            setChatUIState('connected', { partnerGender });
-            
-            const pName = partnerGender === 'M' ? 'PRIA' : 'WANITA';
-            appendSystemMsg(`TERHUBUNG DENGAN SEORANG ${pName}`);
+            setChatUIState('connected');
+            appendSystemMsg(`TERHUBUNG DENGAN SEORANG ${partnerGender === 'M' ? 'PRIA' : 'WANITA'}`);
 
             activeRoomChannel.subscribe('message', (msg) => {
-                if (msg.clientId !== myId) {
-                    hideTypingIndicator();
-                    appendMessage(msg.data.text, false);
-                }
+                if (msg.clientId !== myId) { hideTypingIndicator(); appendMessage(msg.data, false); }
             });
 
             activeRoomChannel.subscribe('typing', (msg) => {
                 if (msg.clientId !== myId) {
-                    els.typingIndicator.classList.remove('hidden');
-                    scrollToBottom();
-                    clearTimeout(typingTimeout);
-                    typingTimeout = setTimeout(() => { hideTypingIndicator(); }, 2000);
+                    els.typingIndicator.classList.remove('hidden'); scrollToBottom();
+                    clearTimeout(typingTimeout); typingTimeout = setTimeout(() => { hideTypingIndicator(); }, 2000);
                 }
+            });
+
+            // WebRTC Call Sub
+            activeRoomChannel.subscribe('webrtc-signal', (msg) => {
+                if (msg.clientId !== myId) handleWebRTCSignal(msg.data);
             });
 
             activeRoomChannel.presence.subscribe('leave', (member) => {
                 if (member.clientId !== myId) {
                     appendSystemMsg("PARTNER MENINGGALKAN OBROLAN");
                     setChatUIState('disconnected');
-                    
-                    autoSkipTimer = setTimeout(() => {
-                        if(activeRoomChannel !== null) {
-                            leaveCurrentRoom();
-                            startSearch();
-                        }
-                    }, 1200); 
+                    autoSkipTimer = setTimeout(() => { if(activeRoomChannel) { leaveCurrentRoom(); startSearch(); } }, 1200); 
                 }
             });
         }
 
         function leaveCurrentRoom() {
             if (activeRoomChannel) {
+                endCall(false); // Stop any active call
                 activeRoomChannel.presence.leave();
                 activeRoomChannel.unsubscribe();
                 activeRoomChannel = null;
             }
         }
 
-
-        // --- CHAT INPUT & BUBBLES ---
-        function hideTypingIndicator() {
-            els.typingIndicator.classList.add('hidden');
-        }
+        // --- INPUT & SEND ---
+        function hideTypingIndicator() { els.typingIndicator.classList.add('hidden'); }
 
         els.chatInput.addEventListener('input', function() {
             this.style.height = '24px'; this.style.height = (this.scrollHeight) + 'px';
@@ -460,45 +389,180 @@
             const text = els.chatInput.value.trim();
             if(!text || !activeRoomChannel) return;
 
-            appendMessage(text, true); 
-            activeRoomChannel.publish('message', { text: text }); 
+            const payload = { text: text, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) };
+            if (replyingToText) { payload.replyTo = replyingToText; }
+
+            appendMessage(payload, true); 
+            activeRoomChannel.publish('message', payload); 
             
-            els.chatInput.value = ''; els.chatInput.style.height = '24px'; 
-            els.sendBtn.disabled = true; els.chatInput.focus();
+            els.chatInput.value = ''; els.chatInput.style.height = '24px'; els.sendBtn.disabled = true; els.chatInput.focus();
+            cancelReply();
         });
 
-        function appendMessage(text, isMe) {
-            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            const div = document.createElement('div');
+        // --- SWIPE TO REPLY LOGIC ---
+        function setupSwipeToReply(bubbleEl, textContent) {
+            let startX = 0; let currentX = 0; let isSwiping = false;
             
-            div.className = `chat-bubble flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-2`;
+            bubbleEl.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; isSwiping = true; }, {passive: true});
+            
+            bubbleEl.addEventListener('touchmove', (e) => {
+                if(!isSwiping) return;
+                currentX = e.touches[0].clientX;
+                const deltaX = currentX - startX;
+                
+                // Allow only swipe right
+                if(deltaX > 0 && deltaX < 80) {
+                    bubbleEl.style.transform = `translateX(${deltaX}px)`;
+                    const icon = bubbleEl.querySelector('.reply-icon-bg');
+                    if(icon) icon.style.opacity = deltaX / 50; // fade in icon
+                }
+            }, {passive: true});
+            
+            bubbleEl.addEventListener('touchend', (e) => {
+                if(!isSwiping) return;
+                isSwiping = false;
+                const deltaX = currentX - startX;
+                
+                // Reset styling
+                bubbleEl.style.transform = 'translateX(0)';
+                const icon = bubbleEl.querySelector('.reply-icon-bg');
+                if(icon) icon.style.opacity = 0;
+                
+                if(deltaX > 50) {
+                    // Trigger reply
+                    triggerReply(textContent);
+                }
+            });
+        }
+
+        function triggerReply(text) {
+            replyingToText = text;
+            els.replyTextPreview.textContent = text;
+            els.replyIndicator.classList.remove('hidden');
+            els.chatInput.focus();
+        }
+
+        function cancelReply() {
+            replyingToText = null;
+            els.replyIndicator.classList.add('hidden');
+        }
+        els.cancelReplyBtn.addEventListener('click', cancelReply);
+
+        function appendMessage(data, isMe) {
+            const div = document.createElement('div');
+            div.className = `chat-bubble flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-3 overflow-hidden relative`;
+            
+            // Layout: Swipe icon is positioned to the left of the wrapper
+            let replyBlockHTML = '';
+            if (data.replyTo) {
+                replyBlockHTML = `
+                    <div class="mb-1.5 p-2 rounded-lg text-[12px] border-l-2 ${isMe ? 'bg-primary/90 border-white text-slate-200' : 'bg-surface border-primary text-secondary'} opacity-90">
+                        <p class="font-bold text-[10px] uppercase tracking-wide ${isMe ? 'text-slate-300' : 'text-primary'} mb-0.5">Membalas</p>
+                        <p class="line-clamp-2">${data.replyTo}</p>
+                    </div>`;
+            }
+
+            // Chat bubble HTML
             div.innerHTML = `
-                <div class="relative max-w-[75%] px-3.5 py-2.5 shadow-sm 
-                    ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-sm' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-sm'}">
-                    <div class="text-[14.5px] leading-relaxed break-words">${text}</div>
-                    <div class="text-[9px] text-right mt-1 ${isMe ? 'text-slate-400' : 'text-slate-400'} font-medium tracking-wide">${time}</div>
+                <div class="chat-bubble-wrapper relative flex items-center">
+                    ${!isMe ? `<div class="reply-icon-bg"><i class="ph-bold ph-arrow-u-up-left text-secondary text-[16px]"></i></div>` : ''}
+                    
+                    <div class="relative max-w-[80vw] sm:max-w-[300px] px-3.5 py-2.5 shadow-sm 
+                        ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-sm' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-sm'}">
+                        ${replyBlockHTML}
+                        <div class="text-[14.5px] leading-relaxed break-words">${data.text}</div>
+                        <div class="text-[9px] text-right mt-1 font-medium tracking-wide ${isMe ? 'text-slate-400' : 'text-slate-400'}">${data.time}</div>
+                    </div>
                 </div>`;
             
+            // Attach swipe listener to the wrapper
+            const wrapper = div.querySelector('.chat-bubble-wrapper');
+            setupSwipeToReply(wrapper, data.text);
+
             els.msgList.insertBefore(div, els.typingIndicator);
             scrollToBottom();
         }
 
-        // Minimalist Typographic System Message
         function appendSystemMsg(text) {
             const div = document.createElement('div');
             div.className = "sys-msg w-full flex items-center justify-center my-5 opacity-70";
-            div.innerHTML = `
-                <div class="h-px bg-borderlight flex-1"></div>
-                <span class="px-3 text-[9.5px] text-secondary font-bold tracking-[0.1em] uppercase">${text}</span>
-                <div class="h-px bg-borderlight flex-1"></div>
-            `;
+            div.innerHTML = `<div class="h-px bg-borderlight flex-1"></div><span class="px-3 text-[9.5px] text-secondary font-bold tracking-[0.1em] uppercase">${text}</span><div class="h-px bg-borderlight flex-1"></div>`;
             els.msgList.insertBefore(div, els.typingIndicator);
             scrollToBottom();
         }
 
-        function scrollToBottom() { 
-            setTimeout(() => { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }, 10);
+        function scrollToBottom() { setTimeout(() => { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }, 10); }
+
+
+        // --- WEBRTC (AUDIO CALL) LOGIC ---
+        function updateCallUI() {
+            const banner = document.getElementById('callBanner'); const status = document.getElementById('callStatusText'); const sub = document.getElementById('callSubText');
+            const iconBg = document.getElementById('callIconBg'); const icon = document.getElementById('callIcon'); const accBtn = document.getElementById('acceptCallBtn');
+
+            if(callState === 'idle') { banner.classList.add('hidden'); return; }
+            banner.classList.remove('hidden');
+            
+            if(callState === 'calling' || callState === 'incoming') {
+                status.textContent = callState === 'calling' ? `Memanggil partner...` : `Panggilan Suara Masuk`;
+                sub.textContent = callState === 'calling' ? "Berdering" : "Terinkripsi P2P";
+                icon.className = 'ph-fill ph-phone-call text-xl text-white';
+                iconBg.className = `w-10 h-10 rounded-full flex items-center justify-center ${callState === 'calling' ? 'bg-slate-700 animate-pulse' : 'bg-emerald-500 animate-bounce'}`;
+                accBtn.classList.toggle('hidden', callState === 'calling');
+            } 
+            else if(callState === 'connected') {
+                status.textContent = `Sedang Bicara`; sub.textContent = `Koneksi Aman`;
+                icon.className = 'ph-fill ph-microphone text-xl text-white';
+                iconBg.className = 'w-10 h-10 rounded-full bg-rose-500 flex items-center justify-center';
+                accBtn.classList.add('hidden');
+            }
         }
+
+        async function handleWebRTCSignal(s) {
+            if (s.type === 'offer' && callState === 'idle') {
+                callState = 'incoming'; pendingOffer = s.sdp; updateCallUI();
+            } 
+            else if (s.type === 'answer' && peerConnection) { await peerConnection.setRemoteDescription(new RTCSessionDescription(s.sdp)); callState = 'connected'; updateCallUI(); } 
+            else if (s.type === 'ice-candidate' && peerConnection && peerConnection.remoteDescription) { await peerConnection.addIceCandidate(new RTCIceCandidate(s.candidate)); } 
+            else if (s.type === 'hangup') { endCall(false); }
+        }
+
+        function createPC() {
+            const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            pc.ontrack = (e) => { if (document.getElementById('remoteAudio')) document.getElementById('remoteAudio').srcObject = e.streams[0]; };
+            pc.onicecandidate = (e) => { if (e.candidate && activeRoomChannel) activeRoomChannel.publish('webrtc-signal', { type: 'ice-candidate', candidate: e.candidate }); };
+            return peerConnection = pc;
+        }
+
+        els.callBtn.addEventListener('click', async () => {
+            if(!activeRoomChannel) return;
+            callState = 'calling'; updateCallUI();
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const pc = createPC(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+                activeRoomChannel.publish('webrtc-signal', { type: 'offer', sdp: offer });
+            } catch(e) { alert("Izin mikrofon ditolak!"); endCall(); }
+        });
+
+        document.getElementById('acceptCallBtn').addEventListener('click', async () => {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const pc = createPC(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+                const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+                activeRoomChannel.publish('webrtc-signal', { type: 'answer', sdp: answer });
+                callState = 'connected'; updateCallUI();
+            } catch(e) { alert("Gagal akses media!"); endCall(); }
+        });
+
+        function endCall(send = true) {
+            if(peerConnection) { peerConnection.close(); peerConnection = null; }
+            if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+            document.getElementById('remoteAudio').srcObject = null; 
+            if(send && activeRoomChannel) activeRoomChannel.publish('webrtc-signal', { type: 'hangup' });
+            callState = 'idle'; pendingOffer = null; updateCallUI();
+        }
+        document.getElementById('endCallBtn').addEventListener('click', () => endCall(true));
 
     </script>
 </body>
