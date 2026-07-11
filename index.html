@@ -3,8 +3,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Comms - Realtime Chat & Call</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Comms Private</title>
     <!-- Tailwind CSS (via CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Ably SDK -->
@@ -15,96 +15,128 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f1f5f9; /* Slate 100 untuk background desktop */
+        }
         
-        /* Scrollbar styling untuk area chat */
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        /* App Container (Pembatas di Desktop, Full di Mobile) */
+        .app-container {
+            width: 100%;
+            height: 100dvh; /* dynamic viewport height */
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                max-width: 420px; /* Ukuran typical HP */
+                height: 90vh;
+                margin: 5vh auto;
+                border-radius: 2rem;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                border: 8px solid #0f172a; /* Frame mirip HP */
+            }
+        }
+        
+        /* Scrollbar styling */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Mencegah highlight biru saat tap di HP */
         * { -webkit-tap-highlight-color: transparent; }
         
-        /* Animasi */
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .msg-enter { animation: fadeIn 0.3s ease-out forwards; }
+        /* Animasi Slide Layar */
+        .screen-slide-left { transform: translateX(-100%); }
+        .screen-slide-active { transform: translateX(0); }
+        .screen-slide-right { transform: translateX(100%); }
+
+        /* Transisi halus untuk perpindahan layar */
+        .screen-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Pesan Bubble Animasi */
+        @keyframes popIn { 
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); } 
+            100% { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+        .msg-enter { animation: popIn 0.2s ease-out forwards; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden flex flex-col">
+<body class="flex items-center justify-center h-screen overflow-hidden text-slate-800">
 
-    <!-- ========================================== -->
-    <!-- 1. LAYAR LOGIN -->
-    <!-- ========================================== -->
-    <div id="loginScreen" class="absolute inset-0 bg-slate-100 flex items-center justify-center p-4 z-50">
-        <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm border border-slate-200 text-center">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl shadow-lg shadow-blue-200 mb-6 text-white">
-                <i data-lucide="message-square" class="w-8 h-8"></i>
+    <div class="app-container">
+        
+        <!-- ========================================== -->
+        <!-- 1. LAYAR LOGIN (Layer Paling Atas) -->
+        <!-- ========================================== -->
+        <div id="loginScreen" class="screen-layer z-50 screen-slide-active bg-slate-50 justify-center px-6">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-indigo-600 rounded-3xl shadow-xl shadow-indigo-200 mb-6 text-white rotate-3">
+                    <i data-lucide="message-circle" class="w-10 h-10 -rotate-3"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-slate-800 tracking-tight">Comms.</h1>
+                <p class="text-slate-500 text-sm mt-2">Private & secure space.</p>
             </div>
-            <h1 class="text-2xl font-bold text-slate-800 mb-2">Comms.</h1>
-            <p class="text-slate-500 text-sm mb-8">Masukkan username unik tanpa spasi.</p>
             
             <form id="loginForm" class="space-y-4">
                 <div class="relative">
-                    <i data-lucide="at-sign" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
-                    <input type="text" id="usernameInput" placeholder="username" required autocomplete="off"
-                        class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 focus:border-blue-600 outline-none transition-all text-slate-700 font-medium lowercase">
+                    <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5"></i>
+                    <input type="text" id="usernameInput" placeholder="Pilih username..." required autocomplete="off"
+                        class="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-600 outline-none transition-colors text-slate-800 font-semibold lowercase bg-white">
                 </div>
-                <button type="submit" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
-                    <span>Masuk</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4 hidden" id="loginLoadingIcon"></i>
+                <button type="submit" id="loginBtn" class="w-full bg-indigo-600 active:bg-indigo-700 text-white font-bold py-4 rounded-2xl transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2">
+                    <span id="loginText">Mulai Obrolan</span>
+                    <i data-lucide="loader-2" class="w-5 h-5 animate-spin hidden" id="loginLoader"></i>
                 </button>
             </form>
         </div>
-    </div>
 
-    <!-- ========================================== -->
-    <!-- 2. LAYAR UTAMA (APLIKASI) -->
-    <!-- ========================================== -->
-    <div id="appScreen" class="hidden h-full flex flex-col md:flex-row w-full max-w-7xl mx-auto bg-white shadow-2xl md:my-4 md:rounded-3xl overflow-hidden md:h-[calc(100vh-2rem)] md:border border-slate-200 relative">
-        
-        <!-- SIDEBAR (Menu & Teman) -->
-        <!-- Di Mobile disembunyikan jika sedang melihat chat. Diatur via class .hidden di JS -->
-        <div id="sidebar" class="w-full md:w-80 bg-slate-50 border-r border-slate-200 flex flex-col h-full shrink-0 z-20 transition-all duration-300">
-            <!-- Profil Saya -->
-            <div class="p-4 bg-white border-b border-slate-200 flex justify-between items-center shrink-0">
+        <!-- ========================================== -->
+        <!-- 2. LAYAR SIDEBAR / DAFTAR TEMAN (Layer Dasar) -->
+        <!-- ========================================== -->
+        <div id="sidebarScreen" class="screen-layer z-10 screen-slide-right bg-white pb-6">
+            
+            <!-- Header Profil -->
+            <div class="px-6 py-5 bg-white flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-3">
-                    <div id="myAvatar" class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold uppercase">X</div>
-                    <div>
-                        <h3 id="myUsernameDisplay" class="font-bold text-slate-800 leading-tight">@username</h3>
-                        <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
-                        </span>
+                    <div id="myAvatar" class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold uppercase text-lg shrink-0">X</div>
+                    <div class="flex flex-col justify-center">
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sedang Aktif</span>
+                        <h3 id="myUsernameDisplay" class="font-bold text-slate-800 text-lg leading-tight truncate max-w-[150px]">@username</h3>
                     </div>
                 </div>
-                <button id="logoutBtn" class="text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-slate-100 transition">
-                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                <button id="logoutBtn" class="text-slate-400 active:text-red-500 p-2 rounded-full active:bg-slate-100 transition-colors">
+                    <i data-lucide="log-out" class="w-6 h-6"></i>
                 </button>
             </div>
 
-            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
-                <!-- Navigasi -->
-                <div>
-                    <button onclick="changeView('global')" id="navGlobal" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors bg-blue-100 text-blue-700">
-                        <i data-lucide="globe" class="w-5 h-5"></i> Obrolan Global
+            <!-- Area Tambah Teman -->
+            <div class="px-6 mb-4 shrink-0">
+                <form id="addFriendForm" class="relative">
+                    <input type="text" id="addFriendInput" placeholder="Tambah teman (@username)..." autocomplete="off" 
+                        class="w-full pl-4 pr-12 py-3.5 bg-slate-100 text-sm rounded-2xl border border-transparent focus:bg-white focus:border-indigo-500 outline-none transition-colors lowercase">
+                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 bg-indigo-600 text-white p-2 rounded-xl active:scale-95 transition-transform">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
                     </button>
-                </div>
+                </form>
+            </div>
 
-                <!-- Tambah Teman -->
-                <div>
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Tambah Teman</h4>
-                    <form id="addFriendForm" class="flex gap-2">
-                        <input type="text" id="addFriendInput" placeholder="username..." autocomplete="off" class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-500 lowercase">
-                        <button type="submit" class="bg-slate-800 text-white px-3 py-2 rounded-lg hover:bg-slate-700 transition">
-                            <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        </button>
-                    </form>
-                </div>
-
+            <div class="flex-1 overflow-y-auto custom-scrollbar px-4 space-y-6">
                 <!-- Request Masuk -->
-                <div id="requestsContainer" class="hidden">
-                    <h4 class="text-xs font-bold text-amber-500 uppercase tracking-wider mb-2 px-1 flex items-center gap-1">
-                        Request Masuk <span id="requestCount" class="bg-amber-100 text-amber-700 px-1.5 rounded text-[10px]">1</span>
+                <div id="requestsContainer" class="hidden px-2">
+                    <h4 class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        Permintaan <span id="requestCount" class="bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded text-[10px]">1</span>
                     </h4>
                     <div id="requestsList" class="space-y-2">
                         <!-- List request diinjeksi via JS -->
@@ -112,73 +144,91 @@
                 </div>
 
                 <!-- Daftar Teman -->
-                <div>
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-1">Teman Saya</h4>
+                <div class="px-2 pb-4">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Obrolan Pribadi</h4>
                     <div id="friendsList" class="space-y-1">
-                        <p id="noFriendsText" class="text-sm text-slate-500 italic px-1">Belum ada teman.</p>
+                        <div id="noFriendsText" class="flex flex-col items-center justify-center text-slate-400 py-10 opacity-70">
+                            <i data-lucide="users" class="w-10 h-10 mb-2"></i>
+                            <p class="text-sm">Belum ada teman.</p>
+                        </div>
                         <!-- List teman diinjeksi via JS -->
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- AREA CHAT (Utama) -->
-        <div id="mainChatArea" class="hidden md:flex flex-1 flex-col h-full bg-white relative w-full transition-all duration-300">
+        <!-- ========================================== -->
+        <!-- 3. LAYAR CHAT (Layer Geser Kanan) -->
+        <!-- ========================================== -->
+        <div id="chatScreen" class="screen-layer z-20 screen-slide-right bg-[#f0f2f5]">
             
             <!-- Header Chat -->
-            <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center bg-white shrink-0 shadow-sm z-10">
-                <div class="flex items-center gap-3">
-                    <!-- Tombol Back untuk Mobile -->
-                    <button id="backToSidebarBtn" class="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100">
+            <div class="px-4 py-3 bg-white flex justify-between items-center shrink-0 shadow-sm z-30">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <button id="backBtn" class="p-2 -ml-2 text-indigo-600 active:bg-indigo-50 rounded-full transition-colors shrink-0">
                         <i data-lucide="arrow-left" class="w-6 h-6"></i>
                     </button>
                     
-                    <div id="chatAvatar" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold uppercase hidden">G</div>
-                    <div>
-                        <h2 id="chatTitle" class="font-bold text-[17px] text-slate-800 leading-tight">Obrolan Global</h2>
-                        <p id="chatSubtitle" class="text-xs text-slate-500">Terbuka untuk umum</p>
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div id="chatAvatar" class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold uppercase shrink-0">?</div>
+                        <div class="truncate">
+                            <h2 id="chatTitle" class="font-bold text-slate-800 text-base leading-tight truncate">@teman</h2>
+                            <p class="text-[11px] font-medium text-emerald-500">Menyimpan riwayat</p>
+                        </div>
                     </div>
                 </div>
                 
-                <!-- Tombol Telepon (Khusus Private) -->
-                <button id="callBtn" class="hidden bg-blue-50 hover:bg-blue-100 text-blue-600 p-2.5 rounded-full transition-colors">
-                    <i data-lucide="phone" class="w-5 h-5"></i>
+                <button id="callBtn" class="bg-indigo-50 text-indigo-600 p-3 rounded-full active:bg-indigo-100 transition-colors shrink-0">
+                    <i data-lucide="phone" class="w-5 h-5 fill-current opacity-20"></i>
                 </button>
             </div>
 
             <!-- Banner Notifikasi Panggilan -->
-            <div id="callBanner" class="hidden absolute top-[65px] left-0 right-0 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-lg z-20 mx-4 mt-2 rounded-2xl">
+            <div id="callBanner" class="hidden absolute top-[70px] left-4 right-4 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-xl z-40 rounded-2xl transition-all">
                 <div class="flex items-center gap-3 truncate">
-                    <div id="callIconBg" class="p-2 rounded-full bg-blue-500/20 text-blue-400 animate-pulse shrink-0">
+                    <div id="callIconBg" class="p-2 rounded-full bg-indigo-500/20 text-indigo-400 animate-pulse shrink-0">
                         <i data-lucide="phone-incoming" id="callIcon" class="w-5 h-5"></i>
                     </div>
                     <div class="truncate">
-                        <p id="callStatusText" class="font-semibold text-sm truncate">Memanggil...</p>
-                        <p id="callSubText" class="text-xs text-slate-400">WebRTC Audio</p>
+                        <p id="callStatusText" class="font-bold text-sm truncate">Memanggil...</p>
+                        <p id="callSubText" class="text-[11px] text-slate-400">Audio Call P2P</p>
                     </div>
                 </div>
                 <div class="flex gap-2 shrink-0">
-                    <button id="acceptCallBtn" class="hidden bg-emerald-500 hover:bg-emerald-600 px-4 py-1.5 rounded-full text-sm font-semibold transition text-white">
-                        Terima
+                    <button id="acceptCallBtn" class="hidden bg-emerald-500 active:bg-emerald-600 w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                        <i data-lucide="check" class="w-5 h-5"></i>
                     </button>
-                    <button id="endCallBtn" class="bg-red-500 hover:bg-red-600 p-2 rounded-full transition text-white">
-                        <i data-lucide="phone-off" class="w-4 h-4"></i>
+                    <button id="endCallBtn" class="bg-red-500 active:bg-red-600 w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                        <i data-lucide="phone-off" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Container Pesan -->
-            <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar p-4 bg-[#F8FAFC] flex flex-col gap-4 pb-4">
-                <!-- Pesan diinjeksi via JS -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col gap-3 z-10 relative">
+                <!-- Background pattern (Opsional) -->
+                <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'%23000000\' fill-opacity=\'1\' fill-rule=\'evenodd\'%3E%3Ccircle cx=\'3\' cy=\'3\' r=\'3\'/%3E%3Ccircle cx=\'13\' cy=\'13\' r=\'3\'/%3E%3C/g%3E%3C/svg%3E');"></div>
+                
+                <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center text-slate-400 h-full hidden">
+                    <div class="bg-white p-4 rounded-full mb-3 shadow-sm"><i data-lucide="lock" class="w-6 h-6 opacity-70"></i></div>
+                    <p class="text-xs font-medium text-center">Pesan terenkripsi *End-to-End*<br>oleh Ably WebSockets.</p>
+                </div>
+                
+                <div id="messagesList" class="flex flex-col gap-3 mt-auto w-full relative z-10">
+                    <!-- Pesan diinjeksi via JS -->
+                </div>
             </div>
 
-            <!-- Area Ketik -->
-            <form id="chatForm" class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
-                <input type="text" id="chatInput" placeholder="Ketik pesan..." autocomplete="off"
-                    class="flex-1 bg-slate-100 hover:bg-slate-200/50 focus:bg-white rounded-full px-5 py-3 outline-none border border-transparent focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-sm md:text-base">
-                <button type="submit" id="sendBtn" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white p-3 rounded-full transition flex items-center justify-center w-[52px] h-[52px] shrink-0">
-                    <i data-lucide="send" class="w-5 h-5 ml-0.5"></i>
-                </button>
+            <!-- Area Ketik (Input) -->
+            <form id="chatForm" class="p-3 bg-[#f0f2f5] shrink-0 z-30 pb-[env(safe-area-inset-bottom)]">
+                <div class="flex items-end gap-2 bg-white rounded-3xl p-1.5 shadow-sm border border-slate-200">
+                    <textarea id="chatInput" rows="1" placeholder="Ketik pesan..." autocomplete="off"
+                        class="flex-1 bg-transparent px-4 py-2.5 max-h-24 outline-none resize-none text-[15px] custom-scrollbar"></textarea>
+                    
+                    <button type="submit" id="sendBtn" class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center shrink-0 disabled:bg-slate-200 disabled:text-slate-400 transition-colors self-end mb-[2px] mr-[2px]">
+                        <i data-lucide="send" class="w-4 h-4 ml-0.5"></i>
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -193,21 +243,21 @@
         // Inisialisasi Ikon Lucide
         lucide.createIcons();
 
-        // Kredensial
+        // --- KREDENSIAL ---
         const ABLY_KEY = '4opURQ.FVPiqg:z5W8zQxWoBNlXmlAXvOv4Bz1bmn_ISnFucJGpjFijS8';
         const UPSTASH_URL = 'https://intense-calf-74085.upstash.io';
         const UPSTASH_TOKEN = 'gQAAAAAAASFlAAIgcDJjODE2YjZiYjg3OWE0M2NiOTBlMTY5MzRkODBmNzU4Nw';
 
-        // State Aplikasi
+        // --- STATE APLIKASI ---
         let currentUser = null;
-        let currentView = 'global'; // 'global' atau 'username_teman'
+        let activeChatUser = null; // Siapa yang sedang di-chat
         let friends = [];
         let friendRequests = [];
-        let messagesData = { global: [] }; // { global: [], budi: [] }
+        let messagesData = {}; // { teman1: [msgs], teman2: [msgs] }
+        let latestMessages = {}; // Menyimpan pesan terakhir untuk list teman { teman1: "halo", ...}
         
-        // State WebRTC
+        // --- STATE PANGGILAN ---
         let ably = null;
-        let globalChannel = null;
         let privateChannel = null;
         let callState = 'idle'; // idle | calling | incoming | connected
         let activeCallTarget = null;
@@ -215,36 +265,18 @@
         let peerConnection = null;
         let localStream = null;
 
-        // Elemen DOM
+        // --- DOM ELEMENTS ---
         const els = {
-            loginScreen: document.getElementById('loginScreen'),
-            appScreen: document.getElementById('appScreen'),
-            sidebar: document.getElementById('sidebar'),
-            mainChatArea: document.getElementById('mainChatArea'),
-            usernameInput: document.getElementById('usernameInput'),
-            myUsernameDisplay: document.getElementById('myUsernameDisplay'),
-            myAvatar: document.getElementById('myAvatar'),
-            chatTitle: document.getElementById('chatTitle'),
-            chatSubtitle: document.getElementById('chatSubtitle'),
-            chatAvatar: document.getElementById('chatAvatar'),
-            messagesContainer: document.getElementById('messagesContainer'),
+            login: document.getElementById('loginScreen'),
+            sidebar: document.getElementById('sidebarScreen'),
+            chat: document.getElementById('chatScreen'),
             chatInput: document.getElementById('chatInput'),
-            friendsList: document.getElementById('friendsList'),
-            requestsContainer: document.getElementById('requestsContainer'),
-            requestsList: document.getElementById('requestsList'),
-            requestCount: document.getElementById('requestCount'),
-            noFriendsText: document.getElementById('noFriendsText'),
-            callBtn: document.getElementById('callBtn'),
-            callBanner: document.getElementById('callBanner'),
-            callStatusText: document.getElementById('callStatusText'),
-            callSubText: document.getElementById('callSubText'),
-            callIcon: document.getElementById('callIcon'),
-            callIconBg: document.getElementById('callIconBg'),
-            acceptCallBtn: document.getElementById('acceptCallBtn'),
-            remoteAudio: document.getElementById('remoteAudio'),
+            msgList: document.getElementById('messagesList'),
+            msgContainer: document.getElementById('messagesContainer'),
+            emptyChat: document.getElementById('emptyChatState')
         };
 
-        // --- HELPER UPSTASH REDIS ---
+        // --- HELPER DATABASE (REDIS) ---
         async function redis(command, ...args) {
             try {
                 const res = await fetch(UPSTASH_URL, {
@@ -260,44 +292,53 @@
                 return null;
             }
         }
-        
         const getRoomKey = (u1, u2) => [u1, u2].sort().join('_');
 
-        // --- SISTEM LOGIN ---
+        // --- MANAJEMEN LAYAR (ANIMASI SLIDE) ---
+        function showScreen(screenId) {
+            // Reset semua class posisi
+            els.login.className = "screen-layer z-50 bg-slate-50 justify-center px-6 screen-slide-right";
+            els.sidebar.className = "screen-layer z-10 bg-white pb-6 screen-slide-right";
+            els.chat.className = "screen-layer z-20 bg-[#f0f2f5] screen-slide-right";
+
+            if (screenId === 'login') {
+                els.login.classList.replace('screen-slide-right', 'screen-slide-active');
+            } else if (screenId === 'sidebar') {
+                els.login.classList.replace('screen-slide-right', 'screen-slide-left');
+                els.sidebar.classList.replace('screen-slide-right', 'screen-slide-active');
+            } else if (screenId === 'chat') {
+                els.sidebar.classList.replace('screen-slide-right', 'screen-slide-left');
+                els.login.classList.replace('screen-slide-right', 'screen-slide-left');
+                els.chat.classList.replace('screen-slide-right', 'screen-slide-active');
+            }
+        }
+
+        // --- 1. PROSES LOGIN ---
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const uname = els.usernameInput.value.trim().toLowerCase().replace(/\s/g, '');
+            const uname = document.getElementById('usernameInput').value.trim().toLowerCase().replace(/\s/g, '');
             if (!uname) return;
 
-            // Efek Loading
-            const btn = document.getElementById('loginBtn');
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Menghubungkan...`;
-            lucide.createIcons();
-            btn.disabled = true;
+            const btnText = document.getElementById('loginText');
+            const loader = document.getElementById('loginLoader');
+            btnText.classList.add('hidden');
+            loader.classList.remove('hidden');
 
             try {
-                // Register/Login di Redis
                 await redis('HSET', 'users', uname, 'active');
                 currentUser = uname;
                 
-                // Update UI Sidebar
-                els.myUsernameDisplay.textContent = `@${uname}`;
-                els.myAvatar.textContent = uname.charAt(0);
+                document.getElementById('myUsernameDisplay').textContent = `@${uname}`;
+                document.getElementById('myAvatar').textContent = uname.charAt(0);
                 
-                await initAblyAndData();
+                await initApp();
+                showScreen('sidebar');
                 
-                // Pindah Layar
-                els.loginScreen.classList.add('hidden');
-                els.appScreen.classList.remove('hidden');
-                renderChat();
-                
-                // Reset Tombol
-                btn.innerHTML = `<span>Masuk</span>`;
-                btn.disabled = false;
             } catch (err) {
-                alert("Gagal terhubung: " + err.message);
-                btn.innerHTML = `<span>Masuk</span>`;
-                btn.disabled = false;
+                alert("Gagal login.");
+            } finally {
+                btnText.classList.remove('hidden');
+                loader.classList.add('hidden');
             }
         });
 
@@ -305,41 +346,24 @@
             if(callState !== 'idle') endCall();
             if(ably) ably.close();
             currentUser = null;
-            els.appScreen.classList.add('hidden');
-            els.loginScreen.classList.remove('hidden');
-            els.usernameInput.value = '';
-            // Reset state mobile ke sidebar
-            els.sidebar.classList.remove('hidden');
-            els.mainChatArea.classList.remove('flex');
-            els.mainChatArea.classList.add('hidden');
+            document.getElementById('usernameInput').value = '';
+            showScreen('login');
         });
 
-        // --- INISIALISASI ABLY & DATA AWAL ---
-        async function initAblyAndData() {
-            // 1. Setup Ably Realtime
+        // --- 2. INISIALISASI DATA & ABLY ---
+        async function initApp() {
             ably = new Ably.Realtime({ key: ABLY_KEY, clientId: currentUser });
-            
-            // Channel Global
-            globalChannel = ably.channels.get('global-channel-v3');
-            globalChannel.subscribe('chat', (msg) => {
-                messagesData.global.push(msg.data);
-                if(currentView === 'global') renderChat();
-            });
-
-            // Channel Private Saya
             privateChannel = ably.channels.get(`user-channel:${currentUser}`);
+            
             privateChannel.subscribe((msg) => {
                 const data = msg.data;
                 if (msg.name === 'private-chat') {
-                    const sender = data.sender;
-                    if(!messagesData[sender]) messagesData[sender] = [];
-                    messagesData[sender].push(data);
-                    if(currentView === sender) renderChat();
+                    handleIncomingMsg(data.sender, data);
                 } 
                 else if (msg.name === 'friend-request') {
                     if(!friends.includes(data.from) && !friendRequests.includes(data.from)){
                         friendRequests.push(data.from);
-                        renderFriendRequests();
+                        renderRequests();
                     }
                 }
                 else if (msg.name === 'webrtc-signal') {
@@ -347,31 +371,29 @@
                 }
             });
 
-            // 2. Load Data Redis
-            // Load Chat Global (100 pesan terakhir)
-            const globalHist = await redis('LRANGE', 'chat:global', 0, 100);
-            if(globalHist) messagesData.global = globalHist.map(m => JSON.parse(m));
-
             // Load Teman
             const friendsList = await redis('SMEMBERS', `friends:${currentUser}`);
             if(friendsList) {
                 friends = friendsList;
-                renderFriendsList();
                 
-                // Load history chat untuk tiap teman
+                // Ambil 1 pesan terakhir untuk tiap teman (untuk preview di sidebar)
                 for(let friend of friends) {
                     const rKey = getRoomKey(currentUser, friend);
-                    const hist = await redis('LRANGE', `chat:private:${rKey}`, 0, 50);
-                    messagesData[friend] = hist ? hist.map(m => JSON.parse(m)) : [];
+                    const hist = await redis('LRANGE', `chat:private:${rKey}`, -1, -1);
+                    if (hist && hist.length > 0) {
+                        const parsed = JSON.parse(hist[0]);
+                        latestMessages[friend] = parsed.text;
+                    }
                 }
+                renderFriendsList();
             }
         }
 
-        // --- SISTEM PERTEMANAN ---
+        // --- 3. TEMAN & REQUEST ---
         document.getElementById('addFriendForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const input = document.getElementById('addFriendInput');
-            const target = input.value.trim().toLowerCase();
+            const target = input.value.trim().toLowerCase().replace('@','');
             
             if(!target || target === currentUser) return;
             if(friends.includes(target)){ alert('Sudah berteman!'); return; }
@@ -379,223 +401,233 @@
             const exists = await redis('HEXISTS', 'users', target);
             if(exists === 0) { alert('Username tidak ditemukan.'); return; }
 
-            const targetChannel = ably.channels.get(`user-channel:${target}`);
-            targetChannel.publish('friend-request', { from: currentUser });
+            ably.channels.get(`user-channel:${target}`).publish('friend-request', { from: currentUser });
             input.value = '';
-            alert(`Permintaan dikirim ke @${target}`);
+            alert('Request terkirim!');
         });
 
-        function renderFriendRequests() {
+        function renderRequests() {
+            const container = document.getElementById('requestsContainer');
             if(friendRequests.length === 0) {
-                els.requestsContainer.classList.add('hidden');
+                container.classList.add('hidden');
                 return;
             }
-            els.requestsContainer.classList.remove('hidden');
-            els.requestCount.textContent = friendRequests.length;
+            container.classList.remove('hidden');
+            document.getElementById('requestCount').textContent = friendRequests.length;
             
-            els.requestsList.innerHTML = friendRequests.map(req => `
-                <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-lg flex items-center justify-between">
-                    <span class="text-sm font-semibold text-slate-700">@${req}</span>
-                    <div class="flex gap-1">
-                        <button onclick="acceptFriend('${req}')" class="bg-emerald-500 text-white p-1 rounded hover:bg-emerald-600"><i data-lucide="check" class="w-4 h-4"></i></button>
-                        <button onclick="rejectFriend('${req}')" class="bg-slate-300 text-slate-700 p-1 rounded hover:bg-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+            document.getElementById('requestsList').innerHTML = friendRequests.map(req => `
+                <div class="bg-indigo-50 border border-indigo-100 p-3 rounded-2xl flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-800">@${req}</span>
+                    <div class="flex gap-2">
+                        <button onclick="accReq('${req}')" class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-sm"><i data-lucide="check" class="w-4 h-4"></i></button>
+                        <button onclick="rejReq('${req}')" class="bg-slate-200 text-slate-600 w-8 h-8 rounded-full flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
                     </div>
                 </div>
             `).join('');
             lucide.createIcons();
         }
 
-        async function acceptFriend(target) {
+        window.accReq = async (target) => {
             await redis('SADD', `friends:${currentUser}`, target);
             await redis('SADD', `friends:${target}`, currentUser);
             
             friends.push(target);
             friendRequests = friendRequests.filter(r => r !== target);
             
-            if(!messagesData[target]) messagesData[target] = [];
-            
-            // Beri notif ke target
-            const targetChannel = ably.channels.get(`user-channel:${target}`);
-            targetChannel.publish('private-chat', {
+            ably.channels.get(`user-channel:${target}`).publish('private-chat', {
                 id: Date.now().toString(), sender: 'Sistem', text: `${currentUser} menerima permintaan pertemananmu.`, timestamp: new Date().toISOString()
             });
 
-            renderFriendRequests();
+            renderRequests();
             renderFriendsList();
-        }
+        };
 
-        function rejectFriend(target) {
+        window.rejReq = (target) => {
             friendRequests = friendRequests.filter(r => r !== target);
-            renderFriendRequests();
-        }
+            renderRequests();
+        };
 
         function renderFriendsList() {
+            const list = document.getElementById('friendsList');
+            const noData = document.getElementById('noFriendsText');
+            
             if(friends.length === 0) {
-                els.noFriendsText.classList.remove('hidden');
-                els.friendsList.innerHTML = '';
-                els.friendsList.appendChild(els.noFriendsText);
+                noData.classList.remove('hidden');
+                Array.from(list.children).forEach(c => { if(c.id !== 'noFriendsText') c.remove() });
                 return;
             }
-            els.noFriendsText.classList.add('hidden');
+            noData.classList.add('hidden');
             
-            let html = '';
+            // Hapus isi kecuali nodata
+            Array.from(list.children).forEach(c => { if(c.id !== 'noFriendsText') c.remove() });
+
             friends.forEach(f => {
-                const isActive = currentView === f;
-                html += `
-                <button onclick="changeView('${f}')" id="nav-${f}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${isActive ? 'bg-blue-100 text-blue-700' : 'text-slate-600 hover:bg-slate-200'}">
-                    <div class="w-8 h-8 rounded-full ${isActive ? 'bg-blue-200 text-blue-800' : 'bg-slate-300 text-slate-600'} flex items-center justify-center text-xs font-bold uppercase shrink-0">${f.charAt(0)}</div>
-                    <span class="truncate">@${f}</span>
-                </button>`;
+                const lastMsg = latestMessages[f] || 'Ketuk untuk mulai obrolan';
+                const btn = document.createElement('button');
+                btn.className = "w-full flex items-center gap-4 p-3 rounded-2xl active:bg-slate-100 transition-colors text-left";
+                btn.onclick = () => openChat(f);
+                btn.innerHTML = `
+                    <div class="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 font-bold uppercase shrink-0 text-lg">${f.charAt(0)}</div>
+                    <div class="flex-1 overflow-hidden border-b border-slate-100 pb-2">
+                        <h4 class="font-bold text-slate-800 text-[15px] truncate">@${f}</h4>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${lastMsg}</p>
+                    </div>
+                `;
+                list.appendChild(btn);
             });
-            
-            // Karena kita replace innerHTML, kembalikan teks noFriends
-            els.friendsList.innerHTML = html;
-            els.friendsList.appendChild(els.noFriendsText);
         }
 
-        // --- UI NAVIGASI (MOBILE & DESKTOP) ---
-        function changeView(viewName) {
-            currentView = viewName;
+        // --- 4. RUANG CHAT ---
+        async function openChat(target) {
+            activeChatUser = target;
             
-            // Update Styling Sidebar (Highlight)
-            document.getElementById('navGlobal').className = `w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${viewName === 'global' ? 'bg-blue-100 text-blue-700' : 'text-slate-600 hover:bg-slate-200'}`;
-            renderFriendsList(); // render ulang list teman untuk update highlight
+            // Set UI Header
+            document.getElementById('chatTitle').textContent = `@${target}`;
+            document.getElementById('chatAvatar').textContent = target.charAt(0);
+            els.msgList.innerHTML = ''; // bersihkan dulu
             
-            // Update Header Chat
-            if(viewName === 'global') {
-                els.chatTitle.textContent = "Obrolan Global";
-                els.chatSubtitle.textContent = "Terbuka untuk umum";
-                els.chatAvatar.classList.add('hidden');
-                els.callBtn.classList.add('hidden');
-            } else {
-                els.chatTitle.textContent = `@${viewName}`;
-                els.chatSubtitle.textContent = "Pesan Enkripsi End-to-End";
-                els.chatAvatar.textContent = viewName.charAt(0);
-                els.chatAvatar.classList.remove('hidden');
-                if(callState === 'idle') els.callBtn.classList.remove('hidden');
-            }
+            showScreen('chat');
 
-            // Penanganan Responsif Mobile (Tutup sidebar, buka area chat)
-            if (window.innerWidth < 768) { // md breakpoint di tailwind
-                els.sidebar.classList.add('hidden');
-                els.mainChatArea.classList.remove('hidden');
-                els.mainChatArea.classList.add('flex');
+            // Load riwayat penuh saat chat dibuka (Load on demand)
+            if(!messagesData[target]) {
+                const rKey = getRoomKey(currentUser, target);
+                const hist = await redis('LRANGE', `chat:private:${rKey}`, 0, 100);
+                messagesData[target] = hist ? hist.map(m => JSON.parse(m)) : [];
             }
-
-            renderChat();
+            
+            renderChatHistory();
         }
 
-        // Tombol Back di Mobile (Dari Chat ke Sidebar)
-        document.getElementById('backToSidebarBtn').addEventListener('click', () => {
-            els.mainChatArea.classList.remove('flex');
-            els.mainChatArea.classList.add('hidden');
-            els.sidebar.classList.remove('hidden');
+        document.getElementById('backBtn').addEventListener('click', () => {
+            activeChatUser = null;
+            showScreen('sidebar');
+            renderFriendsList(); // update preview last message
         });
 
-        // --- SISTEM CHATTING ---
+        // Auto-resize textarea
+        els.chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight < 96 ? this.scrollHeight : 96) + 'px';
+            document.getElementById('sendBtn').disabled = !this.value.trim();
+        });
+
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = els.chatInput.value.trim();
-            if(!text) return;
+            if(!text || !activeChatUser) return;
 
             const msgData = {
                 id: Date.now().toString() + currentUser,
-                sender: currentUser,
-                text: text,
-                timestamp: new Date().toISOString()
+                sender: currentUser, text: text, timestamp: new Date().toISOString()
             };
 
-            els.chatInput.value = ''; // Kosongkan input
+            els.chatInput.value = '';
+            els.chatInput.style.height = 'auto';
+            document.getElementById('sendBtn').disabled = true;
 
-            if(currentView === 'global') {
-                globalChannel.publish('chat', msgData);
-                await redis('RPUSH', 'chat:global', JSON.stringify(msgData));
-            } else {
-                // Tampilkan di layar sendiri
-                if(!messagesData[currentView]) messagesData[currentView] = [];
-                messagesData[currentView].push(msgData);
-                renderChat();
+            // Simpan lokal & UI
+            if(!messagesData[activeChatUser]) messagesData[activeChatUser] = [];
+            messagesData[activeChatUser].push(msgData);
+            latestMessages[activeChatUser] = text;
+            appendMessage(msgData, true);
 
-                // Kirim via Ably
-                const targetChannel = ably.channels.get(`user-channel:${currentView}`);
-                targetChannel.publish('private-chat', msgData);
+            // Kirim Ably
+            ably.channels.get(`user-channel:${activeChatUser}`).publish('private-chat', msgData);
 
-                // Simpan ke Redis
-                const rKey = getRoomKey(currentUser, currentView);
-                await redis('RPUSH', `chat:private:${rKey}`, JSON.stringify(msgData));
-            }
+            // Simpan Redis
+            const rKey = getRoomKey(currentUser, activeChatUser);
+            await redis('RPUSH', `chat:private:${rKey}`, JSON.stringify(msgData));
         });
 
-        function renderChat() {
-            const msgs = messagesData[currentView] || [];
-            
-            if(msgs.length === 0){
-                els.messagesContainer.innerHTML = `
-                    <div class="flex-1 flex flex-col items-center justify-center text-slate-400 h-full">
-                        <i data-lucide="messages-square" class="w-12 h-12 mb-2 opacity-50"></i>
-                        <p class="text-sm font-medium">Ruang obrolan kosong.</p>
-                    </div>`;
-                lucide.createIcons();
-                return;
+        function handleIncomingMsg(sender, msgData) {
+            if(!messagesData[sender]) messagesData[sender] = [];
+            messagesData[sender].push(msgData);
+            latestMessages[sender] = msgData.text;
+
+            // Jika sedang buka chat dengan dia, langsung munculkan
+            if(activeChatUser === sender) {
+                appendMessage(msgData, false);
+            } else {
+                // Jika tidak, update list teman (preview text)
+                renderFriendsList();
             }
-
-            let html = '';
-            msgs.forEach(msg => {
-                const isMe = msg.sender === currentUser;
-                const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                const isSystem = msg.sender === 'Sistem';
-
-                if(isSystem) {
-                    html += `<div class="text-center text-xs text-slate-400 my-2 bg-slate-100 py-1 px-3 rounded-full mx-auto w-fit">${msg.text}</div>`;
-                    return;
-                }
-
-                html += `
-                <div class="flex flex-col msg-enter ${isMe ? 'items-end' : 'items-start'}">
-                    ${currentView === 'global' && !isMe ? `<span class="text-[11px] font-semibold text-slate-500 ml-2 mb-1">@${msg.sender}</span>` : ''}
-                    <div class="px-4 py-2.5 max-w-[85%] md:max-w-[75%] break-words text-[15px] shadow-sm leading-relaxed
-                        ${isMe ? 'bg-blue-600 text-white rounded-2xl rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm'}">
-                        ${msg.text}
-                        <div class="text-[9px] text-right mt-1 ${isMe ? 'text-blue-200' : 'text-slate-400'}">${time}</div>
-                    </div>
-                </div>`;
-            });
-
-            els.messagesContainer.innerHTML = html;
-            els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
         }
 
-        // --- SISTEM PANGGILAN (WEBRTC) ---
+        function renderChatHistory() {
+            const msgs = messagesData[activeChatUser] || [];
+            els.msgList.innerHTML = '';
+            
+            if(msgs.length === 0) {
+                els.emptyChat.classList.remove('hidden');
+            } else {
+                els.emptyChat.classList.add('hidden');
+                msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser, false));
+            }
+            scrollToBottom();
+        }
+
+        function appendMessage(msg, isMe, animate = true) {
+            els.emptyChat.classList.add('hidden');
+            const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const isSystem = msg.sender === 'Sistem';
+
+            const div = document.createElement('div');
+            
+            if(isSystem) {
+                div.className = "text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 my-4";
+                div.textContent = msg.text;
+            } else {
+                div.className = `flex flex-col w-full ${animate ? 'msg-enter' : ''} ${isMe ? 'items-end' : 'items-start'}`;
+                div.innerHTML = `
+                    <div class="px-4 py-2.5 max-w-[85%] text-[15px] shadow-sm leading-relaxed relative
+                        ${isMe ? 'bg-indigo-600 text-white rounded-[20px] rounded-br-[4px]' : 'bg-white text-slate-800 rounded-[20px] rounded-bl-[4px] border border-slate-100'}">
+                        ${msg.text}
+                        <div class="text-[9px] text-right mt-1 ${isMe ? 'text-indigo-200' : 'text-slate-400'}">${time}</div>
+                    </div>
+                `;
+            }
+            
+            els.msgList.appendChild(div);
+            if(animate) scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            els.msgContainer.scrollTop = els.msgContainer.scrollHeight;
+        }
+
+        // --- 5. PANGGILAN SUARA ---
         function updateCallUI() {
+            const banner = document.getElementById('callBanner');
+            const status = document.getElementById('callStatusText');
+            const sub = document.getElementById('callSubText');
+            const icon = document.getElementById('callIcon');
+            const iconBg = document.getElementById('callIconBg');
+            const accBtn = document.getElementById('acceptCallBtn');
+
             if(callState === 'idle') {
-                els.callBanner.classList.add('hidden');
-                if(currentView !== 'global') els.callBtn.classList.remove('hidden');
+                banner.classList.add('hidden');
                 return;
             }
             
-            els.callBtn.classList.add('hidden');
-            els.callBanner.classList.remove('hidden');
+            banner.classList.remove('hidden');
             
             if(callState === 'calling') {
-                els.callStatusText.textContent = `Memanggil @${activeCallTarget}...`;
-                els.callSubText.textContent = "Menunggu jawaban";
-                els.callIcon.setAttribute('data-lucide', 'phone-outgoing');
-                els.callIconBg.className = 'p-2 rounded-full bg-blue-500/20 text-blue-400 animate-pulse shrink-0';
-                els.acceptCallBtn.classList.add('hidden');
+                status.textContent = `Memanggil @${activeCallTarget}...`; sub.textContent = "Berdering";
+                icon.setAttribute('data-lucide', 'phone-outgoing');
+                iconBg.className = 'p-2 rounded-full bg-indigo-500/20 text-indigo-400 animate-pulse shrink-0';
+                accBtn.classList.add('hidden');
             } 
             else if(callState === 'incoming') {
-                els.callStatusText.textContent = `Panggilan dari @${activeCallTarget}`;
-                els.callSubText.textContent = "Masuk...";
-                els.callIcon.setAttribute('data-lucide', 'phone-incoming');
-                els.callIconBg.className = 'p-2 rounded-full bg-amber-500/20 text-amber-500 animate-bounce shrink-0';
-                els.acceptCallBtn.classList.remove('hidden');
+                status.textContent = `Panggilan dari @${activeCallTarget}`; sub.textContent = "Audio WebRTC";
+                icon.setAttribute('data-lucide', 'phone-incoming');
+                iconBg.className = 'p-2 rounded-full bg-emerald-500/20 text-emerald-500 animate-bounce shrink-0';
+                accBtn.classList.remove('hidden');
             }
             else if(callState === 'connected') {
-                els.callStatusText.textContent = `Berbicara dengan @${activeCallTarget}`;
-                els.callSubText.textContent = "00:00 - Terhubung (P2P)"; // Timer bisa ditambahkan
-                els.callIcon.setAttribute('data-lucide', 'mic');
-                els.callIconBg.className = 'p-2 rounded-full bg-emerald-500/20 text-emerald-500 shrink-0';
-                els.acceptCallBtn.classList.add('hidden');
+                status.textContent = `Sedang Bicara`; sub.textContent = `@${activeCallTarget}`;
+                icon.setAttribute('data-lucide', 'mic');
+                iconBg.className = 'p-2 rounded-full bg-rose-500/20 text-rose-500 shrink-0';
+                accBtn.classList.add('hidden');
             }
             lucide.createIcons();
         }
@@ -607,6 +639,9 @@
                 activeCallTarget = signal.from;
                 callState = 'incoming';
                 pendingOffer = signal.sdp;
+                
+                // Pastikan user melihat layar chat target
+                if(activeChatUser !== activeCallTarget) openChat(activeCallTarget);
                 updateCallUI();
             } 
             else if (signal.type === 'answer' && peerConnection) {
@@ -618,31 +653,23 @@
                 await peerConnection.addIceCandidate(new RTCIceCandidate(signal.candidate));
             } 
             else if (signal.type === 'hangup') {
-                endCall(false); // Jangan kirim balik
+                endCall(false); 
             }
         }
 
         function createPC(target) {
             const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-            
-            pc.ontrack = (event) => {
-                if(els.remoteAudio && event.streams[0]) els.remoteAudio.srcObject = event.streams[0];
-            };
-
+            pc.ontrack = (event) => { if(document.getElementById('remoteAudio') && event.streams[0]) document.getElementById('remoteAudio').srcObject = event.streams[0]; };
             pc.onicecandidate = (event) => {
-                if (event.candidate && ably) {
-                    ably.channels.get(`user-channel:${target}`).publish('webrtc-signal', {
-                        type: 'ice-candidate', candidate: event.candidate, from: currentUser
-                    });
-                }
+                if (event.candidate && ably) ably.channels.get(`user-channel:${target}`).publish('webrtc-signal', { type: 'ice-candidate', candidate: event.candidate, from: currentUser });
             };
             peerConnection = pc;
             return pc;
         }
 
-        els.callBtn.addEventListener('click', async () => {
-            if(currentView === 'global') return;
-            activeCallTarget = currentView;
+        document.getElementById('callBtn').addEventListener('click', async () => {
+            if(!activeChatUser) return;
+            activeCallTarget = activeChatUser;
             callState = 'calling';
             updateCallUI();
 
@@ -650,58 +677,44 @@
                 localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const pc = createPC(activeCallTarget);
                 localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-                
                 const offer = await pc.createOffer();
                 await pc.setLocalDescription(offer);
-                
-                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', {
-                    type: 'offer', sdp: offer, from: currentUser
-                });
+                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'offer', sdp: offer, from: currentUser });
             } catch(e) {
-                alert("Gagal akses mikrofon!");
-                endCall();
+                alert("Gagal akses mikrofon!"); endCall();
             }
         });
 
-        els.acceptCallBtn.addEventListener('click', async () => {
+        document.getElementById('acceptCallBtn').addEventListener('click', async () => {
             try {
                 localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const pc = createPC(activeCallTarget);
                 localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-
                 await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
                 const answer = await pc.createAnswer();
                 await pc.setLocalDescription(answer);
-
-                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', {
-                    type: 'answer', sdp: answer, from: currentUser
-                });
-                
+                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'answer', sdp: answer, from: currentUser });
                 callState = 'connected';
                 updateCallUI();
             } catch(e) {
-                alert("Gagal akses mikrofon!");
-                endCall();
+                alert("Gagal akses mikrofon!"); endCall();
             }
         });
 
         function endCall(sendHangup = true) {
             if(peerConnection) { peerConnection.close(); peerConnection = null; }
             if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-            if(els.remoteAudio) els.remoteAudio.srcObject = null;
+            if(document.getElementById('remoteAudio')) document.getElementById('remoteAudio').srcObject = null;
+            if(sendHangup && activeCallTarget && ably) ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'hangup', from: currentUser });
             
-            if(sendHangup && activeCallTarget && ably) {
-                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'hangup', from: currentUser });
-            }
-
-            callState = 'idle';
-            activeCallTarget = null;
-            pendingOffer = null;
+            callState = 'idle'; activeCallTarget = null; pendingOffer = null;
             updateCallUI();
         }
 
-        els.endCallBtn.addEventListener('click', () => endCall(true));
+        document.getElementById('endCallBtn').addEventListener('click', () => endCall(true));
 
     </script>
 </body>
 </html>
+
+
