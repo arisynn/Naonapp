@@ -16,7 +16,7 @@
                 extend: {
                     colors: { 
                         primary: '#0f172a', secondary: '#475569', surface: '#f8fafc', borderlight: '#e2e8f0',
-                        brand: { 50: '#f0f9ff', 500: '#0ea5e9' } // Subtle blue for call
+                        brand: { 50: '#f0f9ff', 500: '#0ea5e9' }
                     },
                     fontFamily: { sans: ['Inter', 'sans-serif'] }
                 }
@@ -42,8 +42,8 @@
         @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2); opacity: 0; } }
         .pulse-ring { position: absolute; width: 100%; height: 100%; border: 1.5px solid #0f172a; border-radius: 50%; animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
         
-        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .msg-enter { animation: slideUpMsg 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-enter { animation: slideUpMsg 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
         
         textarea { resize: none; overflow-y: auto; }
         textarea:focus { outline: none; }
@@ -51,14 +51,14 @@
         .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
 
         .premium-toggle { transition: all 0.2s ease; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; }
         .premium-toggle.active { border-color: #0f172a; background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
 
         /* Swipe to reply styles */
         .chat-bubble-wrapper { transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1); will-change: transform; position: relative; }
-        .reply-icon-bg { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; left: -45px; }
+        .reply-icon-bg { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, transform 0.2s; left: -45px; }
         
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     </style>
@@ -118,7 +118,7 @@
         <div id="chatScreen" class="screen flex-col bg-surface">
             
             <!-- Header -->
-            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-3 bg-white/95 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30">
+            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-3 bg-white/95 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30 shadow-sm">
                 <button id="backBtn" class="p-2 text-secondary hover:text-primary active:bg-slate-100 rounded-full transition-colors z-10 flex items-center"><i class="ph-regular ph-caret-left text-2xl"></i></button>
                 
                 <div class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center">
@@ -169,7 +169,7 @@
                 <div id="messagesList" class="flex flex-col mt-auto w-full pb-2">
                     <!-- Typing Indicator -->
                     <div id="typingIndicator" class="hidden flex w-full justify-start mb-2 mt-1 msg-enter">
-                        <div class="bg-white border border-borderlight px-3.5 py-3 rounded-[18px] rounded-tl-sm shadow-sm flex items-center gap-1">
+                        <div class="bg-white border border-borderlight px-3.5 py-3 rounded-[18px] rounded-tl-sm shadow-sm flex items-center gap-1.5">
                             <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
                             <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
                             <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
@@ -178,13 +178,16 @@
                 </div>
             </div>
 
-            <!-- Reply Indicator (Input) -->
-            <div id="replyIndicator" class="hidden bg-surface border-t border-borderlight px-4 py-2.5 flex items-center justify-between z-20">
-                <div class="flex flex-col border-l-2 border-primary pl-2.5 w-[90%]">
-                    <span class="text-[10px] font-bold text-primary mb-0.5">Membalas pesan</span>
-                    <span id="replyTextPreview" class="text-[13px] text-secondary truncate">...</span>
+            <!-- Reply Indicator (Input Preview) -->
+            <div id="replyIndicator" class="hidden bg-white shadow-[0_-4px_15px_rgba(0,0,0,0.03)] px-4 py-2.5 flex items-center justify-between z-20 transition-all rounded-t-2xl">
+                <div class="flex items-center gap-3 w-[90%]">
+                    <i class="ph-bold ph-arrow-u-up-left text-slate-400 text-lg"></i>
+                    <div class="flex flex-col relative overflow-hidden pl-2.5 border-l-2 border-slate-300 w-full">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Membalas</span>
+                        <span id="replyTextPreview" class="text-[13px] text-slate-700 truncate leading-tight">...</span>
+                    </div>
                 </div>
-                <button id="cancelReplyBtn" class="p-1.5 text-slate-400 hover:text-primary rounded-full"><i class="ph-bold ph-x text-sm"></i></button>
+                <button id="cancelReplyBtn" class="w-7 h-7 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-full flex items-center justify-center transition-colors"><i class="ph-bold ph-x text-sm"></i></button>
             </div>
 
             <!-- Input Area -->
@@ -244,7 +247,7 @@
 
         // --- INIT ABLY ---
         ably = new Ably.Realtime({ key: ABLY_KEY, clientId: myId });
-        globalStatsChannel = ably.channels.get('global-anon-stats-v4');
+        globalStatsChannel = ably.channels.get('global-anon-stats-v5');
         globalStatsChannel.presence.enter({ g: myGender });
         
         globalStatsChannel.presence.subscribe(() => {
@@ -257,12 +260,11 @@
             });
         });
 
-        // Undangan Match 
         ably.channels.get('anon-user-' + myId).subscribe('match-invite', (msg) => {
             if (isSearching) joinRoom(msg.data.roomId, msg.data.partnerGender);
         });
 
-        waitingChannel = ably.channels.get('bot-waiting-room-v4');
+        waitingChannel = ably.channels.get('bot-waiting-room-v5');
         waitingChannel.presence.subscribe('enter', () => { if (isSearching) checkMatches(); });
 
         // --- SCREEN & UI MANAGEMENT ---
@@ -272,7 +274,7 @@
         }
 
         function setChatUIState(state) {
-            clearTimeout(autoSkipTimer); hideTypingIndicator(); endCall(false); // Reset call state
+            clearTimeout(autoSkipTimer); hideTypingIndicator(); endCall(false); 
 
             if(state === 'searching') {
                 els.searchUI.classList.remove('hidden'); els.msgList.style.display = 'none'; 
@@ -352,7 +354,6 @@
                 }
             });
 
-            // WebRTC Call Sub
             activeRoomChannel.subscribe('webrtc-signal', (msg) => {
                 if (msg.clientId !== myId) handleWebRTCSignal(msg.data);
             });
@@ -368,7 +369,7 @@
 
         function leaveCurrentRoom() {
             if (activeRoomChannel) {
-                endCall(false); // Stop any active call
+                endCall(false); 
                 activeRoomChannel.presence.leave();
                 activeRoomChannel.unsubscribe();
                 activeRoomChannel = null;
@@ -414,7 +415,10 @@
                 if(deltaX > 0 && deltaX < 80) {
                     bubbleEl.style.transform = `translateX(${deltaX}px)`;
                     const icon = bubbleEl.querySelector('.reply-icon-bg');
-                    if(icon) icon.style.opacity = deltaX / 50; // fade in icon
+                    if(icon) {
+                        icon.style.opacity = Math.min(deltaX / 50, 1);
+                        icon.style.transform = `translateY(-50%) scale(${Math.min(0.5 + deltaX/100, 1)})`;
+                    }
                 }
             }, {passive: true});
             
@@ -423,15 +427,11 @@
                 isSwiping = false;
                 const deltaX = currentX - startX;
                 
-                // Reset styling
                 bubbleEl.style.transform = 'translateX(0)';
                 const icon = bubbleEl.querySelector('.reply-icon-bg');
-                if(icon) icon.style.opacity = 0;
+                if(icon) { icon.style.opacity = 0; icon.style.transform = 'translateY(-50%) scale(0.5)'; }
                 
-                if(deltaX > 50) {
-                    // Trigger reply
-                    triggerReply(textContent);
-                }
+                if(deltaX > 50) triggerReply(textContent);
             });
         }
 
@@ -452,30 +452,45 @@
             const div = document.createElement('div');
             div.className = `chat-bubble flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-3 overflow-hidden relative`;
             
-            // Layout: Swipe icon is positioned to the left of the wrapper
+            // --- NEW PREMIUM REPLY BUBBLE UI ---
             let replyBlockHTML = '';
             if (data.replyTo) {
-                replyBlockHTML = `
-                    <div class="mb-1.5 p-2 rounded-lg text-[12px] border-l-2 ${isMe ? 'bg-primary/90 border-white text-slate-200' : 'bg-surface border-primary text-secondary'} opacity-90">
-                        <p class="font-bold text-[10px] uppercase tracking-wide ${isMe ? 'text-slate-300' : 'text-primary'} mb-0.5">Membalas</p>
-                        <p class="line-clamp-2">${data.replyTo}</p>
-                    </div>`;
+                if (isMe) {
+                    // Balasan di Bubble Hitam (Milikmu)
+                    replyBlockHTML = `
+                        <div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]">
+                            <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-white/30"></div>
+                            <div class="bg-white/10 pl-2.5 pr-2 py-1.5">
+                                <p class="font-semibold text-[10px] text-white/50 uppercase tracking-wide mb-0.5">Membalas</p>
+                                <p class="text-[13px] text-white/90 line-clamp-2 leading-snug">${data.replyTo}</p>
+                            </div>
+                        </div>`;
+                } else {
+                    // Balasan di Bubble Putih (Lawan bicara)
+                    replyBlockHTML = `
+                        <div class="mb-1.5 flex flex-col relative overflow-hidden rounded-[8px]">
+                            <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-slate-300"></div>
+                            <div class="bg-slate-100/80 pl-2.5 pr-2 py-1.5">
+                                <p class="font-semibold text-[10px] text-slate-400 uppercase tracking-wide mb-0.5">Membalas</p>
+                                <p class="text-[13px] text-slate-700 line-clamp-2 leading-snug">${data.replyTo}</p>
+                            </div>
+                        </div>`;
+                }
             }
 
-            // Chat bubble HTML
+            // Konstruksi Bubble Chat Utama
             div.innerHTML = `
                 <div class="chat-bubble-wrapper relative flex items-center">
                     ${!isMe ? `<div class="reply-icon-bg"><i class="ph-bold ph-arrow-u-up-left text-secondary text-[16px]"></i></div>` : ''}
                     
                     <div class="relative max-w-[80vw] sm:max-w-[300px] px-3.5 py-2.5 shadow-sm 
-                        ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-sm' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-sm'}">
+                        ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-[4px]' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-[4px]'}">
                         ${replyBlockHTML}
-                        <div class="text-[14.5px] leading-relaxed break-words">${data.text}</div>
-                        <div class="text-[9px] text-right mt-1 font-medium tracking-wide ${isMe ? 'text-slate-400' : 'text-slate-400'}">${data.time}</div>
+                        <div class="text-[14.5px] leading-[1.45] break-words">${data.text}</div>
+                        <div class="text-[9.5px] text-right mt-1 font-medium tracking-wide ${isMe ? 'text-slate-400' : 'text-slate-400'}">${data.time}</div>
                     </div>
                 </div>`;
             
-            // Attach swipe listener to the wrapper
             const wrapper = div.querySelector('.chat-bubble-wrapper');
             setupSwipeToReply(wrapper, data.text);
 
