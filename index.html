@@ -4,24 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Comms Premium</title>
-    <!-- Tailwind CSS -->
+    <title>Comms Ultimate</title>
+    
+    <!-- Tailwind & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Ably SDK -->
-    <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
-    <!-- Phosphor Icons (Lebih Premium & Halus dari Lucide) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Google Fonts (Inter) -->
+    <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#007AFF', 600: '#0062CC' }, // Apple / Telegram Blue
-                        chatbg: '#E5E5EA', // Warna background chat abu-abu sangat muda
-                    },
+                    colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#007AFF', 600: '#0062CC' } },
                     fontFamily: { sans: ['Inter', 'sans-serif'] }
                 }
             }
@@ -29,600 +24,628 @@
     </script>
     
     <style>
-        body { 
-            background-color: #000; /* Outer background for desktop framing */
-            -webkit-tap-highlight-color: transparent; 
-        }
-        
-        .app-container {
-            width: 100%; height: 100dvh;
-            background-color: white; position: relative; overflow: hidden;
-        }
-
+        body { background-color: #000; -webkit-tap-highlight-color: transparent; }
+        .app-container { width: 100%; height: 100dvh; background-color: white; position: relative; overflow: hidden; }
         @media (min-width: 640px) {
             .app-container {
                 max-width: 400px; height: 85vh; margin: 7.5vh auto;
                 border-radius: 40px; box-shadow: 0 0 0 10px #1f2937, 0 25px 50px -12px rgba(0,0,0,0.5);
-                border: 2px solid #374151; overflow: hidden;
+                border: 2px solid #374151;
             }
         }
 
-        /* Scrollbar tersembunyi tapi bisa di-scroll (Clean UI) */
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Animasi Transisi Layar */
+        /* Layar Animasi */
         .screen { position: absolute; inset: 0; transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); background: white; display: flex; flex-direction: column; }
         .slide-right { transform: translateX(100%); }
         .slide-left { transform: translateX(-100%); }
         .slide-active { transform: translateX(0); z-index: 10; box-shadow: -5px 0 25px rgba(0,0,0,0.05); }
 
+        /* Typing Dots Animation */
+        .typing-dot { animation: typing 1.4s infinite ease-in-out; fill: #007AFF; }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-3px); opacity: 1; } }
+
         /* Bubble Animasi */
         @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .msg-enter { animation: slideUp 0.25s ease-out forwards; }
+        .msg-enter { animation: slideUp 0.2s ease-out forwards; }
         
-        /* Area text area yang responsif */
         textarea:focus { outline: none; }
-        
-        /* Background Chat Pattern */
-        .bg-chat-pattern {
-            background-color: #EFEAE2;
-            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z' fill='%23d1d5db' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E");
-        }
+        .bg-chat-pattern { background-color: #EFEAE2; background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z' fill='%23d1d5db' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E"); }
     </style>
 </head>
-<body class="flex items-center justify-center font-sans antialiased text-slate-800 selection:bg-brand-100">
+<body class="flex items-center justify-center font-sans antialiased text-slate-800">
 
     <div class="app-container">
         
         <!-- ========================================== -->
-        <!-- 1. LAYAR LOGIN -->
+        <!-- 1. AUTH SCREEN (LOGIN & REGISTER) -->
         <!-- ========================================== -->
-        <div id="loginScreen" class="screen slide-active z-50 px-8 justify-center bg-white">
+        <div id="authScreen" class="screen slide-active z-50 px-8 justify-center bg-white">
             <div class="w-full max-w-xs mx-auto">
-                <div class="w-20 h-20 bg-brand-500 rounded-[28px] shadow-lg shadow-brand-500/30 flex items-center justify-center mb-8 text-white mx-auto">
+                <div class="w-20 h-20 bg-brand-500 rounded-[28px] shadow-lg shadow-brand-500/30 flex items-center justify-center mb-6 text-white mx-auto">
                     <i class="ph-fill ph-chat-circle-text text-4xl"></i>
                 </div>
-                <h1 class="text-[28px] font-bold text-center tracking-tight text-slate-900 mb-2">Comms.</h1>
-                <p class="text-center text-slate-500 text-[15px] mb-8">Pesan privat & aman</p>
+                <h1 class="text-[28px] font-bold text-center tracking-tight text-slate-900 mb-1" id="authTitle">Masuk Comms.</h1>
+                <p class="text-center text-slate-500 text-[14px] mb-8" id="authSubtitle">Silakan masuk ke akun Anda</p>
                 
-                <form id="loginForm" class="space-y-4">
+                <form id="authForm" class="space-y-4">
                     <div class="relative">
                         <i class="ph ph-at absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl"></i>
-                        <input type="text" id="usernameInput" placeholder="Masukkan username" required autocomplete="off"
-                            class="w-full pl-12 pr-4 py-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition-all font-medium lowercase text-slate-800 placeholder:font-normal">
+                        <input type="text" id="usernameInput" placeholder="Username" required autocomplete="off"
+                            class="w-full pl-11 pr-4 py-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-brand-500 outline-none transition-all font-medium lowercase">
                     </div>
-                    <button type="submit" id="loginBtn" class="w-full bg-brand-500 active:bg-brand-600 text-white font-semibold text-[15px] py-3.5 rounded-2xl transition-colors flex items-center justify-center gap-2">
-                        <span id="loginText">Masuk</span>
-                        <i class="ph ph-spinner animate-spin text-xl hidden" id="loginLoader"></i>
+                    <div class="relative">
+                        <i class="ph ph-lock-key absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl"></i>
+                        <input type="password" id="passwordInput" placeholder="Sandi" required autocomplete="off"
+                            class="w-full pl-11 pr-4 py-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-brand-500 outline-none transition-all font-medium">
+                    </div>
+                    
+                    <button type="submit" id="authBtn" class="w-full bg-brand-500 active:bg-brand-600 text-white font-semibold py-3.5 rounded-2xl transition-colors mt-2">
+                        <span id="authBtnText">Masuk</span>
                     </button>
+                    
+                    <p class="text-center text-[13px] text-slate-500 mt-4">
+                        <span id="authToggleText">Belum punya akun?</span> 
+                        <button type="button" id="toggleAuthBtn" class="text-brand-500 font-semibold active:opacity-50">Daftar</button>
+                    </p>
                 </form>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- 2. LAYAR DAFTAR TEMAN (SIDEBAR) -->
+        <!-- 2. SIDEBAR (DAFTAR TEMAN) -->
         <!-- ========================================== -->
         <div id="sidebarScreen" class="screen slide-right z-30 bg-white">
-            
-            <!-- Header App -->
-            <div class="px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-4 flex justify-between items-center bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-slate-100">
+            <div class="px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-4 flex justify-between items-center bg-white/90 backdrop-blur-md sticky top-0 z-10 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="relative">
                         <div id="myAvatar" class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-[17px] uppercase">X</div>
                         <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
                     </div>
                     <div>
-                        <h2 class="text-[17px] font-bold text-slate-900 tracking-tight leading-tight">Obrolan</h2>
+                        <h2 class="text-[17px] font-bold text-slate-900 leading-tight">Comms.</h2>
                         <p id="myUsernameDisplay" class="text-[13px] font-medium text-slate-500">@username</p>
                     </div>
                 </div>
-                <button id="logoutBtn" class="w-9 h-9 rounded-full bg-slate-50 text-slate-500 flex items-center justify-center active:bg-slate-100 transition-colors">
-                    <i class="ph ph-sign-out text-xl"></i>
-                </button>
+                <button id="logoutBtn" class="p-2 text-slate-400 active:text-red-500 rounded-full"><i class="ph ph-sign-out text-xl"></i></button>
             </div>
 
-            <!-- Area Pencarian / Tambah Teman -->
             <div class="px-5 py-3">
                 <form id="addFriendForm" class="relative">
-                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                    <input type="text" id="addFriendInput" placeholder="Cari atau tambah teman..." autocomplete="off" 
-                        class="w-full pl-10 pr-12 py-2.5 bg-slate-100 text-[15px] rounded-xl outline-none focus:bg-slate-200/50 transition-colors lowercase placeholder:text-slate-500">
-                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-brand-500 p-1.5 font-medium text-sm">
-                        Tambah
-                    </button>
+                    <input type="text" id="addFriendInput" placeholder="Tambah teman baru..." autocomplete="off" 
+                        class="w-full pl-4 pr-12 py-2.5 bg-slate-100 text-[14px] rounded-xl outline-none lowercase focus:ring-2 focus:ring-brand-500/20">
+                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 bg-brand-500 text-white p-1.5 rounded-lg text-sm"><i class="ph ph-plus font-bold"></i></button>
                 </form>
             </div>
 
-            <div class="flex-1 overflow-y-auto hide-scrollbar px-3 pb-20">
-                <!-- Request Masuk -->
-                <div id="requestsContainer" class="hidden mb-2">
-                    <h4 class="text-[12px] font-semibold text-brand-500 px-2 py-2 uppercase tracking-wide">Request Pertemanan</h4>
-                    <div id="requestsList" class="space-y-1"></div>
+            <div class="flex-1 overflow-y-auto hide-scrollbar px-3 pb-20" id="friendsList">
+                <div id="noFriendsText" class="flex flex-col items-center justify-center py-12 opacity-60">
+                    <i class="ph ph-ghost text-4xl mb-3 text-slate-400"></i>
+                    <p class="text-[14px] font-medium text-slate-500">Mulai tambah teman!</p>
                 </div>
-
-                <!-- Daftar Pesan -->
-                <div>
-                    <h4 class="text-[12px] font-semibold text-slate-400 px-2 py-2 uppercase tracking-wide">Pesan Pribadi</h4>
-                    <div id="friendsList" class="space-y-0.5">
-                        <div id="noFriendsText" class="flex flex-col items-center justify-center py-12 opacity-60">
-                            <i class="ph ph-ghost text-4xl mb-3 text-slate-400"></i>
-                            <p class="text-[15px] font-medium text-slate-500">Belum ada obrolan</p>
-                        </div>
-                    </div>
-                </div>
+                <!-- Dynamic Friends -->
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- 3. LAYAR CHAT ROOM -->
+        <!-- 3. CHAT ROOM -->
         <!-- ========================================== -->
         <div id="chatScreen" class="screen slide-right z-40 bg-chat-pattern">
             
-            <!-- Header Chat (Sleek iOS Style) -->
+            <!-- Chat Header -->
             <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-2 bg-white/95 backdrop-blur-xl border-b border-slate-200/60 flex items-center justify-between shrink-0 z-30">
-                <div class="flex items-center gap-1">
-                    <button id="backBtn" class="flex items-center text-brand-500 p-2 pl-1 active:opacity-50 transition-opacity">
-                        <i class="ph ph-caret-left text-2xl"></i>
-                        <span class="text-[17px] font-medium -ml-1">Kembali</span>
-                    </button>
-                </div>
+                <button id="backBtn" class="flex items-center text-brand-500 p-2 pl-1 active:opacity-50">
+                    <i class="ph ph-caret-left text-2xl"></i>
+                    <span class="text-[16px] font-medium -ml-1">Kembali</span>
+                </button>
                 
                 <div class="flex flex-col items-center absolute left-1/2 -translate-x-1/2">
-                    <h2 id="chatTitle" class="font-semibold text-[17px] text-slate-900 leading-tight">Nama</h2>
-                    <p class="text-[11px] font-medium text-slate-500">Enkripsi End-to-End</p>
+                    <h2 id="chatTitle" class="font-bold text-[16px] text-slate-900 leading-tight">Nama</h2>
+                    <!-- Status Online / Typing -->
+                    <div class="flex items-center justify-center gap-1 h-[14px]">
+                        <p id="chatStatusText" class="text-[11px] font-medium text-slate-500 transition-colors">Offline</p>
+                        <!-- Typing Dots SVG (Hidden by default) -->
+                        <svg id="typingIndicator" class="hidden w-4 h-4" viewBox="0 0 24 24">
+                            <circle class="typing-dot" cx="4" cy="12" r="2.5"/>
+                            <circle class="typing-dot" cx="12" cy="12" r="2.5"/>
+                            <circle class="typing-dot" cx="20" cy="12" r="2.5"/>
+                        </svg>
+                    </div>
                 </div>
                 
-                <div class="flex items-center pr-2">
-                    <button id="callBtn" class="w-10 h-10 flex items-center justify-center text-brand-500 active:opacity-50 transition-opacity">
-                        <i class="ph ph-phone text-2xl"></i>
-                    </button>
+                <div class="flex items-center pr-1 gap-1">
+                    <button id="audioCallBtn" class="w-9 h-9 flex items-center justify-center text-brand-500 active:opacity-50"><i class="ph ph-phone text-[22px]"></i></button>
+                    <button id="videoCallBtn" class="w-9 h-9 flex items-center justify-center text-brand-500 active:opacity-50"><i class="ph ph-video-camera text-[24px]"></i></button>
                 </div>
             </div>
 
-            <!-- Banner Panggilan (Mengambang) -->
-            <div id="callBanner" class="hidden absolute top-[90px] left-4 right-4 bg-slate-900/95 backdrop-blur text-white p-3 rounded-2xl flex items-center justify-between shadow-2xl z-40">
+            <!-- Banner Audio Call (Mengambang) -->
+            <div id="audioBanner" class="hidden absolute top-[90px] left-4 right-4 bg-slate-900/95 text-white p-3 rounded-2xl flex items-center justify-between shadow-2xl z-40 backdrop-blur-md">
                 <div class="flex items-center gap-3">
-                    <div id="callIconBg" class="w-10 h-10 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center animate-pulse">
-                        <i id="callIcon" class="ph-fill ph-phone-call text-xl"></i>
-                    </div>
-                    <div>
-                        <p id="callStatusText" class="font-semibold text-[15px] leading-tight">Memanggil...</p>
-                        <p id="callSubText" class="text-[12px] text-slate-400">Audio Call</p>
-                    </div>
+                    <div id="audioIconBg" class="w-10 h-10 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center animate-pulse"><i id="audioIcon" class="ph-fill ph-phone-call text-xl"></i></div>
+                    <div><p id="audioStatusText" class="font-semibold text-[15px] leading-tight">Memanggil...</p><p class="text-[12px] text-slate-400">Audio Call</p></div>
                 </div>
                 <div class="flex gap-2">
-                    <button id="acceptCallBtn" class="hidden w-10 h-10 bg-green-500 rounded-full flex items-center justify-center active:scale-95 transition-transform">
-                        <i class="ph ph-check text-xl font-bold"></i>
-                    </button>
-                    <button id="endCallBtn" class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center active:scale-95 transition-transform">
-                        <i class="ph ph-phone-disconnect text-xl"></i>
-                    </button>
+                    <button id="accAudioBtn" class="hidden w-10 h-10 bg-green-500 rounded-full flex items-center justify-center"><i class="ph ph-check font-bold"></i></button>
+                    <button id="endAudioBtn" class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center"><i class="ph ph-phone-disconnect"></i></button>
                 </div>
             </div>
 
-            <!-- Container Pesan -->
-            <div id="messagesContainer" class="flex-1 overflow-y-auto hide-scrollbar px-4 py-4 flex flex-col z-10 relative">
-                
-                <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center text-slate-400 hidden">
-                    <div class="bg-white/50 p-4 rounded-full mb-3 backdrop-blur-sm"><i class="ph-fill ph-lock-key text-2xl opacity-60"></i></div>
-                    <p class="text-[13px] font-medium text-center bg-white/50 px-4 py-2 rounded-xl backdrop-blur-sm">Pesan terenkripsi aman.</p>
-                </div>
-                
-                <!-- Daftar Chat -->
-                <div id="messagesList" class="flex flex-col mt-auto w-full">
-                    <!-- JS Insert Here -->
-                </div>
+            <!-- Messages Area -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto hide-scrollbar px-3 py-4 flex flex-col z-10 relative">
+                <div id="messagesList" class="flex flex-col mt-auto w-full"></div>
             </div>
 
-            <!-- Input Area (Pill Shape Modern) -->
+            <!-- Input Area -->
             <form id="chatForm" class="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-[#f6f6f6] border-t border-slate-200 shrink-0 z-30">
                 <div class="flex items-end gap-2">
-                    <!-- Text Area Container -->
                     <div class="flex-1 bg-white rounded-3xl border border-slate-300 flex items-center px-4 py-1.5 min-h-[44px]">
-                        <textarea id="chatInput" rows="1" placeholder="Pesan..." autocomplete="off"
-                            class="w-full bg-transparent text-[16px] text-slate-900 placeholder:text-slate-400 max-h-24 resize-none hide-scrollbar py-1"></textarea>
+                        <textarea id="chatInput" rows="1" placeholder="Pesan..." class="w-full bg-transparent text-[15px] max-h-24 resize-none hide-scrollbar py-1 text-slate-800"></textarea>
                     </div>
-                    <!-- Send Button -->
-                    <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-brand-500 text-white rounded-full flex items-center justify-center shrink-0 disabled:bg-slate-300 disabled:text-slate-100 transition-colors self-end mb-[1px]">
+                    <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-brand-500 text-white rounded-full flex items-center justify-center shrink-0 disabled:bg-slate-300 transition-colors self-end mb-[1px]">
                         <i class="ph-fill ph-paper-plane-right text-xl -ml-0.5"></i>
                     </button>
                 </div>
             </form>
         </div>
+
+        <!-- ========================================== -->
+        <!-- 4. VIDEO CALL FULLSCREEN OVERLAY -->
+        <!-- ========================================== -->
+        <div id="videoScreen" class="hidden absolute inset-0 z-50 bg-slate-900 flex flex-col justify-between overflow-hidden">
+            <!-- Remote Video (Layar Utama Belakang) -->
+            <video id="remoteVideo" class="absolute inset-0 w-full h-full object-cover" autoplay playsinline></video>
+            
+            <!-- Local Video (PIP Pojok Kanan Atas) -->
+            <div class="absolute top-[calc(env(safe-area-inset-top)+20px)] right-4 w-28 h-40 bg-slate-800 rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 z-10">
+                <video id="localVideo" class="w-full h-full object-cover" autoplay playsinline muted></video>
+            </div>
+
+            <!-- Video Call Overlay Info (Pojok Kiri Atas) -->
+            <div class="absolute top-[calc(env(safe-area-inset-top)+20px)] left-4 z-10 backdrop-blur-md bg-black/40 px-4 py-2 rounded-2xl">
+                <h3 id="videoTargetName" class="text-white font-bold text-lg leading-tight">@username</h3>
+                <p id="videoStatusText" class="text-white/70 text-xs">Memanggil...</p>
+            </div>
+
+            <!-- Kontrol Video (Bawah) -->
+            <div class="absolute bottom-[env(safe-area-inset-bottom)] left-0 w-full p-6 flex justify-center gap-6 z-10 bg-gradient-to-t from-black/80 to-transparent pt-20">
+                <!-- Tombol Terima (Muncul saat incoming video) -->
+                <button id="accVideoBtn" class="hidden w-16 h-16 bg-green-500 rounded-full flex items-center justify-center text-white active:scale-95 shadow-lg">
+                    <i class="ph-fill ph-video-camera text-3xl"></i>
+                </button>
+                <button id="endVideoBtn" class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white active:scale-95 shadow-lg">
+                    <i class="ph-fill ph-phone-disconnect text-3xl"></i>
+                </button>
+            </div>
+        </div>
+
     </div>
 
+    <!-- Hidden Audio elements -->
     <audio id="remoteAudio" autoplay class="hidden"></audio>
 
-    <!-- ========================================== -->
-    <!-- LOGIKA JAVASCRIPT -->
-    <!-- ========================================== -->
     <script>
-        // --- KREDENSIAL ---
+        // --- KONFIGURASI ---
         const ABLY_KEY = '4opURQ.FVPiqg:z5W8zQxWoBNlXmlAXvOv4Bz1bmn_ISnFucJGpjFijS8';
         const UPSTASH_URL = 'https://intense-calf-74085.upstash.io';
         const UPSTASH_TOKEN = 'gQAAAAAAASFlAAIgcDJjODE2YjZiYjg3OWE0M2NiOTBlMTY5MzRkODBmNzU4Nw';
 
-        // --- STATE ---
+        // --- STATE APP ---
+        let isLoginMode = true;
         let currentUser = null;
         let activeChatUser = null; 
-        let friends = [];
-        let friendRequests = [];
-        let messagesData = {}; 
-        let latestMessages = {}; 
         
+        let friends = [];
+        let messagesData = {}; // { friend: [msgs] }
+        let readStatus = {}; // { msgId: boolean } Menyimpan status baca lokal (biru)
+        
+        // Presence & Realtime
         let ably = null;
-        let callState = 'idle'; 
+        let presenceChannel = null;
+        let onlineUsers = new Set();
+        let typingTimeout = null;
+
+        // WebRTC
+        let callState = 'idle'; // idle | calling | incoming | connected
         let activeCallTarget = null;
+        let isVideoCallActive = false;
         let pendingOffer = null;
         let peerConnection = null;
         let localStream = null;
 
-        const els = {
-            login: document.getElementById('loginScreen'),
-            sidebar: document.getElementById('sidebarScreen'),
-            chat: document.getElementById('chatScreen'),
-            chatInput: document.getElementById('chatInput'),
-            msgList: document.getElementById('messagesList'),
-            msgContainer: document.getElementById('messagesContainer'),
-            emptyChat: document.getElementById('emptyChatState')
-        };
-
         // --- HELPER REDIS ---
-        async function redis(command, ...args) {
+        async function redis(cmd, ...args) {
             try {
                 const res = await fetch(UPSTASH_URL, {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${UPSTASH_TOKEN}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify([command, ...args])
+                    method: 'POST', headers: { 'Authorization': `Bearer ${UPSTASH_TOKEN}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify([cmd, ...args])
                 });
                 const data = await res.json();
-                if (data.error) throw new Error(data.error);
+                if(data.error) throw new Error(data.error);
                 return data.result;
-            } catch (err) {
-                console.error("Redis Error:", err);
-                return null;
-            }
+            } catch (err) { console.error("Redis Error", err); return null; }
         }
         const getRoomKey = (u1, u2) => [u1, u2].sort().join('_');
 
-        // --- MANAJEMEN LAYAR ---
-        function showScreen(screenId) {
-            els.login.classList.remove('slide-active', 'slide-left', 'slide-right');
-            els.sidebar.classList.remove('slide-active', 'slide-left', 'slide-right');
-            els.chat.classList.remove('slide-active', 'slide-left', 'slide-right');
-
-            if (screenId === 'login') {
-                els.login.classList.add('slide-active');
-                els.sidebar.classList.add('slide-right');
-                els.chat.classList.add('slide-right');
-            } else if (screenId === 'sidebar') {
-                els.login.classList.add('slide-left');
-                els.sidebar.classList.add('slide-active');
-                els.chat.classList.add('slide-right');
-            } else if (screenId === 'chat') {
-                els.login.classList.add('slide-left');
-                els.sidebar.classList.add('slide-left');
-                els.chat.classList.add('slide-active');
-            }
+        // --- MANAJEMEN UI ---
+        const ui = {
+            auth: document.getElementById('authScreen'),
+            side: document.getElementById('sidebarScreen'),
+            chat: document.getElementById('chatScreen'),
+            vid: document.getElementById('videoScreen'),
+            msgList: document.getElementById('messagesList'),
+            msgCont: document.getElementById('messagesContainer')
+        };
+        
+        function navTo(screen) {
+            ['auth', 'side', 'chat'].forEach(s => {
+                ui[s].classList.remove('slide-active', 'slide-left', 'slide-right');
+                if(s === screen) ui[s].classList.add('slide-active');
+                else if ((screen==='chat' && s==='side') || (screen==='side' && s==='auth')) ui[s].classList.add('slide-left');
+                else ui[s].classList.add('slide-right');
+            });
         }
 
-        // --- 1. LOGIN ---
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        // --- 1. AUTENTIKASI ---
+        document.getElementById('toggleAuthBtn').addEventListener('click', () => {
+            isLoginMode = !isLoginMode;
+            document.getElementById('authTitle').textContent = isLoginMode ? 'Masuk Comms.' : 'Daftar Comms.';
+            document.getElementById('authSubtitle').textContent = isLoginMode ? 'Silakan masuk ke akun Anda' : 'Buat akun dengan sandi rahasia';
+            document.getElementById('authBtnText').textContent = isLoginMode ? 'Masuk' : 'Buat Akun';
+            document.getElementById('authToggleText').textContent = isLoginMode ? 'Belum punya akun?' : 'Sudah punya akun?';
+            document.getElementById('toggleAuthBtn').textContent = isLoginMode ? 'Daftar' : 'Masuk';
+        });
+
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const uname = document.getElementById('usernameInput').value.trim().toLowerCase().replace(/\s/g, '');
-            if (!uname) return;
+            const pwd = document.getElementById('passwordInput').value.trim();
+            if(!uname || !pwd) return;
 
-            document.getElementById('loginText').classList.add('hidden');
-            document.getElementById('loginLoader').classList.remove('hidden');
-            document.getElementById('loginBtn').disabled = true;
+            const btnText = document.getElementById('authBtnText');
+            btnText.textContent = "Memproses...";
+            document.getElementById('authBtn').disabled = true;
 
             try {
-                await redis('HSET', 'users', uname, 'active');
+                const userRaw = await redis('HGET', 'users', uname);
+                if(isLoginMode) {
+                    if(!userRaw) { alert('Username tidak ditemukan!'); throw 'Err'; }
+                    const user = JSON.parse(userRaw);
+                    if(user.password !== pwd) { alert('Sandi salah!'); throw 'Err'; }
+                } else {
+                    if(userRaw) { alert('Username sudah dipakai!'); throw 'Err'; }
+                    // SIMULASI: Menyimpan plain text password di db demi demo frontend murni. (Tidak aman untuk production)
+                    await redis('HSET', 'users', uname, JSON.stringify({ password: pwd, created: Date.now() }));
+                }
+
                 currentUser = uname;
                 document.getElementById('myUsernameDisplay').textContent = `@${uname}`;
                 document.getElementById('myAvatar').textContent = uname.charAt(0);
-                
-                await initApp();
-                showScreen('sidebar');
-            } catch (err) {
-                alert("Gagal login, periksa koneksi.");
-            } finally {
-                document.getElementById('loginText').classList.remove('hidden');
-                document.getElementById('loginLoader').classList.add('hidden');
-                document.getElementById('loginBtn').disabled = false;
+                await initRealtime();
+                navTo('side');
+            } catch(e) {}
+            finally {
+                btnText.textContent = isLoginMode ? 'Masuk' : 'Buat Akun';
+                document.getElementById('authBtn').disabled = false;
             }
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
-            if(callState !== 'idle') endCall();
-            if(ably) ably.close();
-            currentUser = null;
-            document.getElementById('usernameInput').value = '';
-            showScreen('login');
+            if(ably) { presenceChannel?.presence.leave(); ably.close(); }
+            navTo('auth'); currentUser = null;
+            document.getElementById('passwordInput').value = '';
         });
 
-        // --- 2. INISIALISASI ---
-        async function initApp() {
+        // --- 2. REALTIME & PRESENCE (ABLY) ---
+        async function initRealtime() {
             ably = new Ably.Realtime({ key: ABLY_KEY, clientId: currentUser });
-            const privateChannel = ably.channels.get(`user-channel:${currentUser}`);
             
-            privateChannel.subscribe((msg) => {
+            // Channel khusus User untuk Chat Pribadi, Typing & WebRTC
+            const privateCh = ably.channels.get(`user-channel:${currentUser}`);
+            privateCh.subscribe((msg) => {
                 const data = msg.data;
-                if (msg.name === 'private-chat') handleIncomingMsg(data.sender, data);
-                else if (msg.name === 'friend-request') {
-                    if(!friends.includes(data.from) && !friendRequests.includes(data.from)){
-                        friendRequests.push(data.from);
-                        renderRequests();
-                    }
-                }
+                if (msg.name === 'private-chat') {
+                    // Beri Centang 1 secara implisit karena sudah sampai di server
+                    handleIncomingMsg(data.sender, data);
+                    // Jika sedang dibuka, kirim balik Centang 2 (Read)
+                    if(activeChatUser === data.sender) sendReadReceipt(data.sender, data.id);
+                } 
+                else if (msg.name === 'typing') handleTypingUI(data.from, true);
+                else if (msg.name === 'stop-typing') handleTypingUI(data.from, false);
+                else if (msg.name === 'read-receipt') handleReadReceipt(data.msgId);
                 else if (msg.name === 'webrtc-signal') handleWebRTCSignal(data);
             });
 
-            const friendsList = await redis('SMEMBERS', `friends:${currentUser}`);
-            if(friendsList) {
-                friends = friendsList;
-                for(let friend of friends) {
-                    const rKey = getRoomKey(currentUser, friend);
-                    const hist = await redis('LRANGE', `chat:private:${rKey}`, -1, -1);
-                    if (hist && hist.length > 0) latestMessages[friend] = JSON.parse(hist[0]).text;
-                }
+            // Global Presence untuk Status Online
+            presenceChannel = ably.channels.get('global-presence-v1');
+            presenceChannel.presence.enter(); // Set diri sendiri online
+            
+            // Dapatkan siapa saja yang online saat ini
+            presenceChannel.presence.get((err, members) => {
+                if(members) members.forEach(m => onlineUsers.add(m.clientId));
                 renderFriendsList();
-            }
+                updateChatHeaderStatus();
+            });
+            // Dengarkan perubahan
+            presenceChannel.presence.subscribe(['enter', 'present'], (m) => { onlineUsers.add(m.clientId); renderFriendsList(); updateChatHeaderStatus(); });
+            presenceChannel.presence.subscribe('leave', (m) => { onlineUsers.delete(m.clientId); renderFriendsList(); updateChatHeaderStatus(); });
+
+            // Load Friends Data
+            const flist = await redis('SMEMBERS', `friends:${currentUser}`);
+            if(flist) friends = flist;
+            renderFriendsList();
         }
 
-        // --- 3. TEMAN ---
+        // --- 3. DAFTAR TEMAN ---
         document.getElementById('addFriendForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const input = document.getElementById('addFriendInput');
-            const target = input.value.trim().toLowerCase().replace('@','');
-            
-            if(!target || target === currentUser) return;
-            if(friends.includes(target)){ alert('Sudah berteman!'); return; }
+            const target = document.getElementById('addFriendInput').value.trim().toLowerCase().replace('@','');
+            if(!target || target === currentUser || friends.includes(target)) return;
 
             const exists = await redis('HEXISTS', 'users', target);
-            if(exists === 0) { alert('Username tidak ditemukan.'); return; }
+            if(exists === 0) return alert('Username tidak ada!');
 
-            ably.channels.get(`user-channel:${target}`).publish('friend-request', { from: currentUser });
-            input.value = '';
-            input.blur();
-        });
-
-        function renderRequests() {
-            const container = document.getElementById('requestsContainer');
-            if(friendRequests.length === 0) { container.classList.add('hidden'); return; }
-            
-            container.classList.remove('hidden');
-            document.getElementById('requestsList').innerHTML = friendRequests.map(req => `
-                <div class="bg-white border border-slate-100 p-3 rounded-2xl flex items-center justify-between shadow-sm mx-2 mb-2">
-                    <span class="text-[15px] font-bold text-slate-800">@${req}</span>
-                    <div class="flex gap-2">
-                        <button onclick="accReq('${req}')" class="bg-brand-500 text-white w-8 h-8 rounded-full flex items-center justify-center"><i class="ph ph-check font-bold"></i></button>
-                        <button onclick="rejReq('${req}')" class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center"><i class="ph ph-x font-bold"></i></button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        window.accReq = async (target) => {
             await redis('SADD', `friends:${currentUser}`, target);
             await redis('SADD', `friends:${target}`, currentUser);
             friends.push(target);
-            friendRequests = friendRequests.filter(r => r !== target);
-            ably.channels.get(`user-channel:${target}`).publish('private-chat', {
-                id: Date.now().toString(), sender: 'Sistem', text: `${currentUser} menerima permintaan pertemananmu.`, timestamp: new Date().toISOString()
-            });
-            renderRequests(); renderFriendsList();
-        };
-
-        window.rejReq = (target) => { friendRequests = friendRequests.filter(r => r !== target); renderRequests(); };
+            document.getElementById('addFriendInput').value = '';
+            renderFriendsList();
+        });
 
         function renderFriendsList() {
             const list = document.getElementById('friendsList');
             const noData = document.getElementById('noFriendsText');
+            if(friends.length === 0) { noData.classList.remove('hidden'); Array.from(list.children).forEach(c => { if(c.id !== 'noFriendsText') c.remove() }); return; }
             
-            if(friends.length === 0) {
-                noData.classList.remove('hidden');
-                Array.from(list.children).forEach(c => { if(c.id !== 'noFriendsText') c.remove() });
-                return;
-            }
             noData.classList.add('hidden');
             Array.from(list.children).forEach(c => { if(c.id !== 'noFriendsText') c.remove() });
 
             friends.forEach(f => {
-                const lastMsg = latestMessages[f] || 'Ketuk untuk mengobrol...';
+                const isOnline = onlineUsers.has(f);
                 const btn = document.createElement('button');
-                btn.className = "w-full flex items-center gap-3 px-3 py-2.5 active:bg-slate-50 transition-colors text-left rounded-2xl";
+                btn.className = "w-full flex items-center gap-3 px-3 py-3 active:bg-slate-50 transition-colors text-left rounded-2xl mb-1";
                 btn.onclick = () => openChat(f);
                 btn.innerHTML = `
-                    <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold uppercase shrink-0 text-[18px]">${f.charAt(0)}</div>
-                    <div class="flex-1 overflow-hidden border-b border-slate-50 pb-3 pt-1">
-                        <h4 class="font-semibold text-slate-900 text-[16px] truncate">@${f}</h4>
-                        <p class="text-[14px] text-slate-500 truncate mt-0.5">${lastMsg}</p>
+                    <div class="relative shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold uppercase text-[18px]">${f.charAt(0)}</div>
+                        ${isOnline ? '<div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-[2.5px] border-white rounded-full"></div>' : ''}
+                    </div>
+                    <div class="flex-1 border-b border-slate-100 pb-3 pt-1">
+                        <h4 class="font-bold text-slate-800 text-[16px]">@${f}</h4>
+                        <p class="text-[13px] ${isOnline ? 'text-brand-500 font-medium' : 'text-slate-400'}">${isOnline ? 'Online' : 'Offline'}</p>
                     </div>
                 `;
                 list.appendChild(btn);
             });
         }
 
-        // --- 4. CHAT ROOM ---
+        // --- 4. CHAT ROOM (TYPING & READ RECEIPTS) ---
         async function openChat(target) {
             activeChatUser = target;
             document.getElementById('chatTitle').textContent = `@${target}`;
-            els.msgList.innerHTML = ''; 
-            showScreen('chat');
+            ui.msgList.innerHTML = '';
+            updateChatHeaderStatus();
+            navTo('chat');
 
             if(!messagesData[target]) {
                 const rKey = getRoomKey(currentUser, target);
                 const hist = await redis('LRANGE', `chat:private:${rKey}`, 0, 50);
                 messagesData[target] = hist ? hist.map(m => JSON.parse(m)) : [];
             }
-            renderChatHistory();
+            
+            // Baca pesan
+            messagesData[target].forEach(msg => {
+                if(msg.sender !== currentUser && !readStatus[msg.id]) {
+                    sendReadReceipt(msg.sender, msg.id);
+                    readStatus[msg.id] = true;
+                }
+                appendMessage(msg, msg.sender === currentUser, false);
+            });
+            setTimeout(() => ui.msgCont.scrollTop = ui.msgCont.scrollHeight, 50);
         }
 
-        document.getElementById('backBtn').addEventListener('click', () => {
-            activeChatUser = null;
-            showScreen('sidebar');
-            renderFriendsList();
-        });
+        document.getElementById('backBtn').addEventListener('click', () => { activeChatUser = null; navTo('side'); });
 
-        // Textarea Auto-resize 
-        els.chatInput.addEventListener('input', function() {
-            this.style.height = '24px'; 
-            this.style.height = (this.scrollHeight) + 'px';
+        // Update Header Info (Online/Offline/Typing)
+        function updateChatHeaderStatus(isTyping = false) {
+            if(!activeChatUser) return;
+            const statusText = document.getElementById('chatStatusText');
+            const typingInd = document.getElementById('typingIndicator');
+            
+            if (isTyping) {
+                statusText.textContent = "Mengetik";
+                statusText.classList.add('text-brand-500');
+                typingInd.classList.remove('hidden');
+            } else {
+                typingInd.classList.add('hidden');
+                const isOnline = onlineUsers.has(activeChatUser);
+                statusText.textContent = isOnline ? 'Online' : 'Offline';
+                statusText.className = `text-[11px] font-medium transition-colors ${isOnline ? 'text-brand-500' : 'text-slate-400'}`;
+            }
+        }
+
+        function handleTypingUI(from, isTyping) {
+            if(activeChatUser === from) updateChatHeaderStatus(isTyping);
+        }
+
+        function sendReadReceipt(target, msgId) {
+            ably.channels.get(`user-channel:${target}`).publish('read-receipt', { msgId });
+        }
+
+        function handleReadReceipt(msgId) {
+            readStatus[msgId] = true; // Tandai lokal
+            const checkIcon = document.getElementById(`check-${msgId}`);
+            if(checkIcon) {
+                checkIcon.className = 'ph-fill ph-checks text-[14px] text-brand-500'; // Berubah jadi Centang 2 Biru
+            }
+        }
+
+        // Input Chat logic
+        const input = document.getElementById('chatInput');
+        input.addEventListener('input', function() {
+            this.style.height = '24px'; this.style.height = this.scrollHeight + 'px';
             document.getElementById('sendBtn').disabled = !this.value.trim();
+            
+            // Kirim sinyal typing
+            ably.channels.get(`user-channel:${activeChatUser}`).publish('typing', { from: currentUser });
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => { ably.channels.get(`user-channel:${activeChatUser}`).publish('stop-typing', { from: currentUser }); }, 1500);
         });
 
         document.getElementById('chatForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const text = els.chatInput.value.trim();
+            const text = input.value.trim();
             if(!text || !activeChatUser) return;
 
             const msgData = { id: Date.now().toString(), sender: currentUser, text: text, timestamp: new Date().toISOString() };
-            els.chatInput.value = ''; els.chatInput.style.height = '24px';
-            document.getElementById('sendBtn').disabled = true;
-            els.chatInput.focus(); // Keep keyboard open on mobile
+            input.value = ''; input.style.height = '24px'; document.getElementById('sendBtn').disabled = true;
 
-            if(!messagesData[activeChatUser]) messagesData[activeChatUser] = [];
             messagesData[activeChatUser].push(msgData);
-            latestMessages[activeChatUser] = text;
-            appendMessage(msgData, true);
-
+            appendMessage(msgData, true, true);
+            
+            ably.channels.get(`user-channel:${activeChatUser}`).publish('stop-typing', { from: currentUser });
             ably.channels.get(`user-channel:${activeChatUser}`).publish('private-chat', msgData);
             await redis('RPUSH', `chat:private:${getRoomKey(currentUser, activeChatUser)}`, JSON.stringify(msgData));
         });
 
         function handleIncomingMsg(sender, msgData) {
             if(!messagesData[sender]) messagesData[sender] = [];
-            messagesData[sender].push(msgData);
-            latestMessages[sender] = msgData.text;
+            if(!messagesData[sender].find(m => m.id === msgData.id)) messagesData[sender].push(msgData);
 
-            if(activeChatUser === sender) appendMessage(msgData, false);
-            else renderFriendsList();
-        }
-
-        function renderChatHistory() {
-            const msgs = messagesData[activeChatUser] || [];
-            els.msgList.innerHTML = '';
-            if(msgs.length === 0) els.emptyChat.classList.remove('hidden');
-            else { els.emptyChat.classList.add('hidden'); msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser, false)); }
-            setTimeout(scrollToBottom, 50);
+            if(activeChatUser === sender) {
+                appendMessage(msgData, false);
+                ui.msgCont.scrollTop = ui.msgCont.scrollHeight;
+            }
         }
 
         function appendMessage(msg, isMe, animate = true) {
-            els.emptyChat.classList.add('hidden');
             const time = new Date(msg.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const isRead = readStatus[msg.id];
             
+            // Centang 1 (Terkirim abu-abu), Centang 2 (Read biru)
+            const checkHTML = isMe ? `<i id="check-${msg.id}" class="ph-bold ${isRead ? 'ph-checks text-brand-500 text-[14px]' : 'ph-check text-slate-300 text-[12px]'} ml-1"></i>` : '';
+
             const div = document.createElement('div');
-            
-            if(msg.sender === 'Sistem') {
-                div.className = "flex justify-center my-3";
-                div.innerHTML = `<span class="bg-slate-200/60 text-slate-500 text-[11px] font-bold uppercase px-3 py-1 rounded-lg backdrop-blur-sm">${msg.text}</span>`;
-            } else {
-                div.className = `flex w-full ${animate ? 'msg-enter' : ''} ${isMe ? 'justify-end' : 'justify-start'} mb-[6px]`;
-                
-                // BUBBLE UI PREMIUM FIX
-                div.innerHTML = `
-                    <div class="relative max-w-[80%] px-3.5 pt-2 pb-1.5 shadow-sm 
-                        ${isMe ? 'bg-brand-500 text-white rounded-[20px] rounded-br-[4px]' : 'bg-white text-slate-900 rounded-[20px] rounded-tl-[4px] border border-slate-100/50'}">
-                        <div class="text-[15.5px] leading-[1.4] break-words pr-2">${msg.text}</div>
-                        <div class="text-[10px] text-right mt-0.5 ${isMe ? 'text-brand-100' : 'text-slate-400'} flex justify-end items-center gap-1">
-                            ${time} ${isMe ? '<i class="ph-fill ph-checks text-[12px] opacity-80"></i>' : ''}
-                        </div>
+            div.className = `flex w-full ${animate ? 'msg-enter' : ''} ${isMe ? 'justify-end' : 'justify-start'} mb-1.5`;
+            div.innerHTML = `
+                <div class="relative max-w-[80%] px-3.5 pt-2 pb-1.5 shadow-sm 
+                    ${isMe ? 'bg-brand-500 text-white rounded-[18px] rounded-br-[4px]' : 'bg-white text-slate-900 rounded-[18px] rounded-tl-[4px] border border-slate-100/50'}">
+                    <div class="text-[15px] leading-snug break-words pr-2">${msg.text}</div>
+                    <div class="text-[10px] text-right mt-1 ${isMe ? 'text-brand-100' : 'text-slate-400'} flex justify-end items-center">
+                        ${time} ${checkHTML}
                     </div>
-                `;
-            }
-            els.msgList.appendChild(div);
-            if(animate) scrollToBottom();
+                </div>
+            `;
+            ui.msgList.appendChild(div);
         }
 
-        function scrollToBottom() { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }
 
-        // --- 5. WEBRTC (CALLING) ---
+        // --- 5. WEBRTC (AUDIO & VIDEO CALL) ---
         function updateCallUI() {
-            const banner = document.getElementById('callBanner');
-            const status = document.getElementById('callStatusText');
-            const sub = document.getElementById('callSubText');
-            const iconBg = document.getElementById('callIconBg');
-            const icon = document.getElementById('callIcon');
-            const accBtn = document.getElementById('acceptCallBtn');
-
-            if(callState === 'idle') { banner.classList.add('hidden'); return; }
-            banner.classList.remove('hidden');
+            const audBan = document.getElementById('audioBanner');
+            const vidScr = document.getElementById('videoScreen');
+            const targetName = activeCallTarget;
             
-            if(callState === 'calling') {
-                status.textContent = `Memanggil @${activeCallTarget}...`; sub.textContent = "Berdering";
-                icon.className = 'ph-fill ph-phone-outgoing text-xl';
-                iconBg.className = 'w-10 h-10 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center animate-pulse';
-                accBtn.classList.add('hidden');
-            } else if(callState === 'incoming') {
-                status.textContent = `Panggilan dari @${activeCallTarget}`; sub.textContent = "Audio P2P";
-                icon.className = 'ph-fill ph-phone-ringing text-xl';
-                iconBg.className = 'w-10 h-10 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center animate-bounce';
-                accBtn.classList.remove('hidden');
-            } else if(callState === 'connected') {
-                status.textContent = `Sedang Bicara`; sub.textContent = `Enkripsi P2P aktif`;
-                icon.className = 'ph-fill ph-microphone text-xl';
-                iconBg.className = 'w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center';
-                accBtn.classList.add('hidden');
+            if(callState === 'idle') {
+                audBan.classList.add('hidden');
+                vidScr.classList.add('hidden');
+                return;
+            }
+
+            if(isVideoCallActive) {
+                vidScr.classList.remove('hidden');
+                document.getElementById('videoTargetName').textContent = `@${targetName}`;
+                
+                const stat = document.getElementById('videoStatusText');
+                const accBtn = document.getElementById('accVideoBtn');
+                if(callState === 'calling') { stat.textContent = "Memanggil..."; accBtn.classList.add('hidden'); }
+                else if(callState === 'incoming') { stat.textContent = "Video Call Masuk"; accBtn.classList.remove('hidden'); }
+                else if(callState === 'connected') { stat.textContent = "Enkripsi P2P Video"; accBtn.classList.add('hidden'); }
+            } else {
+                audBan.classList.remove('hidden');
+                document.getElementById('audioStatusText').textContent = callState === 'calling' ? `Memanggil @${targetName}...` : (callState === 'incoming' ? `Telepon dari @${targetName}` : 'Sedang Bicara');
+                document.getElementById('audioIcon').className = callState === 'calling' ? 'ph-fill ph-phone-outgoing text-xl' : 'ph-fill ph-phone-call text-xl';
+                document.getElementById('accAudioBtn').classList.toggle('hidden', callState !== 'incoming');
             }
         }
 
         async function handleWebRTCSignal(s) {
             if(callState !== 'idle' && activeCallTarget !== s.from) return;
+            
             if (s.type === 'offer' && callState === 'idle') {
                 activeCallTarget = s.from; callState = 'incoming'; pendingOffer = s.sdp;
+                isVideoCallActive = s.isVideo || false;
                 if(activeChatUser !== activeCallTarget) openChat(activeCallTarget);
                 updateCallUI();
             } 
             else if (s.type === 'answer' && peerConnection) { await peerConnection.setRemoteDescription(new RTCSessionDescription(s.sdp)); callState = 'connected'; updateCallUI(); } 
-            else if (s.type === 'ice-candidate' && peerConnection && peerConnection.remoteDescription) { await peerConnection.addIceCandidate(new RTCIceCandidate(s.candidate)); } 
+            else if (s.type === 'ice-candidate' && peerConnection) { await peerConnection.addIceCandidate(new RTCIceCandidate(s.candidate)); } 
             else if (s.type === 'hangup') { endCall(false); }
         }
 
-        function createPC(target) {
+        function createPC(target, isVideo) {
             const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-            pc.ontrack = (e) => { if(document.getElementById('remoteAudio') && e.streams[0]) document.getElementById('remoteAudio').srcObject = e.streams[0]; };
-            pc.onicecandidate = (e) => { if (e.candidate && ably) ably.channels.get(`user-channel:${target}`).publish('webrtc-signal', { type: 'ice-candidate', candidate: e.candidate, from: currentUser }); };
+            pc.ontrack = (e) => { 
+                const el = document.getElementById(isVideo ? 'remoteVideo' : 'remoteAudio');
+                if(el && e.streams[0]) el.srcObject = e.streams[0];
+            };
+            pc.onicecandidate = (e) => {
+                if (e.candidate) ably.channels.get(`user-channel:${target}`).publish('webrtc-signal', { type: 'ice-candidate', candidate: e.candidate, from: currentUser });
+            };
             return peerConnection = pc;
         }
 
-        document.getElementById('callBtn').addEventListener('click', async () => {
+        async function startCallFlow(isVideo) {
             if(!activeChatUser) return;
-            activeCallTarget = activeChatUser; callState = 'calling'; updateCallUI();
+            activeCallTarget = activeChatUser; callState = 'calling'; isVideoCallActive = isVideo; updateCallUI();
             try {
-                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const pc = createPC(activeCallTarget);
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+                if(isVideo) document.getElementById('localVideo').srcObject = localStream;
+                const pc = createPC(activeCallTarget, isVideo);
                 localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-                const offer = await pc.createOffer();
-                await pc.setLocalDescription(offer);
-                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'offer', sdp: offer, from: currentUser });
-            } catch(e) { alert("Izinkan mikrofon!"); endCall(); }
-        });
+                const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+                ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'offer', sdp: offer, from: currentUser, isVideo });
+            } catch(e) { alert("Izinkan Mikrofon/Kamera!"); endCall(); }
+        }
 
-        document.getElementById('acceptCallBtn').addEventListener('click', async () => {
+        async function acceptCallFlow() {
             try {
-                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const pc = createPC(activeCallTarget);
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideoCallActive });
+                if(isVideoCallActive) document.getElementById('localVideo').srcObject = localStream;
+                const pc = createPC(activeCallTarget, isVideoCallActive);
                 localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
                 await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer));
-                const answer = await pc.createAnswer();
-                await pc.setLocalDescription(answer);
+                const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
                 ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'answer', sdp: answer, from: currentUser });
                 callState = 'connected'; updateCallUI();
-            } catch(e) { alert("Izinkan mikrofon!"); endCall(); }
-        });
+            } catch(e) { alert("Izinkan Mikrofon/Kamera!"); endCall(); }
+        }
 
         function endCall(send = true) {
             if(peerConnection) { peerConnection.close(); peerConnection = null; }
             if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-            if(document.getElementById('remoteAudio')) document.getElementById('remoteAudio').srcObject = null;
-            if(send && activeCallTarget && ably) ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'hangup', from: currentUser });
-            callState = 'idle'; activeCallTarget = null; pendingOffer = null; updateCallUI();
+            if(document.getElementById('remoteVideo')) document.getElementById('remoteVideo').srcObject = null;
+            if(document.getElementById('localVideo')) document.getElementById('localVideo').srcObject = null;
+            if(send && activeCallTarget) ably.channels.get(`user-channel:${activeCallTarget}`).publish('webrtc-signal', { type: 'hangup', from: currentUser });
+            callState = 'idle'; activeCallTarget = null; pendingOffer = null; isVideoCallActive = false; updateCallUI();
         }
-        document.getElementById('endCallBtn').addEventListener('click', () => endCall(true));
+
+        document.getElementById('audioCallBtn').addEventListener('click', () => startCallFlow(false));
+        document.getElementById('videoCallBtn').addEventListener('click', () => startCallFlow(true));
+        
+        document.getElementById('accAudioBtn').addEventListener('click', acceptCallFlow);
+        document.getElementById('accVideoBtn').addEventListener('click', acceptCallFlow);
+        
+        document.getElementById('endAudioBtn').addEventListener('click', () => endCall(true));
+        document.getElementById('endVideoBtn').addEventListener('click', () => endCall(true));
 
     </script>
 </body>
 </html>
+
 
