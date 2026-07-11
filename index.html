@@ -4,21 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>AnonBot - Anonymous Chat</title>
+    <title>AnonBot - Professional Anonymous Chat</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Ably SDK -->
     <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
-    <!-- Phosphor Icons -->
+    <!-- Phosphor Icons (Regular & Light weights for a premium look) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Google Fonts (Inter for ultimate clean look) -->
+    <!-- Google Fonts (Inter) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: { brand: { 50: '#e0e7ff', 100: '#c7d2fe', 500: '#6366f1', 600: '#4f46e5' } },
+                    colors: { 
+                        primary: '#0f172a', /* Slate 900 */
+                        secondary: '#475569', /* Slate 600 */
+                        surface: '#f8fafc', /* Slate 50 */
+                        borderlight: '#e2e8f0' /* Slate 200 */
+                    },
                     fontFamily: { sans: ['Inter', 'sans-serif'] }
                 }
             }
@@ -30,156 +35,179 @@
         .app-container { width: 100%; height: 100dvh; background-color: #ffffff; position: relative; overflow: hidden; }
         
         @media (min-width: 640px) { 
-            .app-container { 
-                max-width: 400px; height: 85vh; margin: 7.5vh auto; 
-                border-radius: 40px; border: 8px solid #0f172a; /* Frame mirip HP Desktop */
-                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); 
-            } 
+            .app-container { max-width: 400px; height: 85vh; margin: 7.5vh auto; border-radius: 40px; border: 8px solid #0f172a; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); } 
         }
         
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Screen Transitions */
-        .screen { position: absolute; inset: 0; transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s; background: #ffffff; display: flex; flex-direction: column; z-index: 10; transform: translateX(100%); opacity: 0; pointer-events: none; }
+        .screen { position: absolute; inset: 0; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s; background: #ffffff; display: flex; flex-direction: column; z-index: 10; transform: translateX(100%); opacity: 0; pointer-events: none; }
         .screen.active { transform: translateX(0); opacity: 1; z-index: 20; pointer-events: auto; }
-        .screen.exit-left { transform: translateX(-30%); opacity: 0; }
+        .screen.exit-left { transform: translateX(-20%); opacity: 0; }
 
-        /* Animations */
-        @keyframes radar { 0% { transform: scale(0.8); opacity: 0.4; } 100% { transform: scale(2.5); opacity: 0; } }
-        .radar-pulse { position: absolute; width: 100%; height: 100%; rounded: full; background: #6366f1; border-radius: 50%; animation: radar 1.5s infinite ease-out; }
+        /* Minimalist Searching Animation */
+        @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(2); opacity: 0; } }
+        .pulse-ring { position: absolute; width: 100%; height: 100%; border: 1.5px solid #0f172a; border-radius: 50%; animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
         
-        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .msg-enter { animation: slideUpMsg 0.25s ease-out forwards; }
+        @keyframes slideUpMsg { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-enter { animation: slideUpMsg 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        
+        textarea { resize: none; overflow-y: auto; }
         textarea:focus { outline: none; }
         
-        /* Background Pattern for Chat */
-        .bg-chat-pattern {
-            background-color: #f8fafc;
-            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z' fill='%23cbd5e1' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E");
-        }
+        /* Typing Dots Animation - Premium Style */
+        .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+        /* Premium Radio/Toggle Styles */
+        .premium-toggle { transition: all 0.2s ease; border: 1px solid #e2e8f0; background: #ffffff; color: #64748b; }
+        .premium-toggle.active { border-color: #0f172a; background: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
     </style>
 </head>
-<body class="flex items-center justify-center antialiased selection:bg-brand-100 selection:text-brand-600">
+<body class="flex items-center justify-center antialiased selection:bg-slate-200 selection:text-primary">
 
     <div class="app-container">
         
         <!-- ========================================== -->
         <!-- 1. LAYAR HOME (PILIH GENDER) -->
         <!-- ========================================== -->
-        <div id="homeScreen" class="screen active justify-center px-6 overflow-y-auto hide-scrollbar pb-10">
-            <div class="w-full pt-10">
-                <div class="w-20 h-20 mx-auto mb-6 relative">
-                    <div class="absolute inset-0 bg-brand-100 rounded-full blur-xl"></div>
-                    <div class="w-full h-full bg-white border-2 border-brand-100 rounded-full flex items-center justify-center relative z-10 shadow-lg shadow-brand-500/10">
-                        <i class="ph-fill ph-mask-happy text-4xl text-brand-500"></i>
+        <div id="homeScreen" class="screen active justify-center px-6 overflow-y-auto hide-scrollbar pb-10 relative">
+            <div class="w-full pt-8">
+                
+                <!-- Live Stats Header -->
+                <div class="flex justify-center mb-10">
+                    <div class="bg-surface border border-borderlight px-4 py-2 rounded-full flex items-center gap-3 shadow-sm">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                            <span id="totalOnline" class="text-[11px] font-semibold text-secondary tracking-wide">... ONLINE</span>
+                        </div>
+                        <div class="w-px h-3 bg-borderlight"></div>
+                        <div class="flex items-center gap-1">
+                            <i class="ph ph-gender-male text-secondary text-sm"></i>
+                            <span id="maleOnline" class="text-[11px] font-medium text-secondary">0</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <i class="ph ph-gender-female text-secondary text-sm"></i>
+                            <span id="femaleOnline" class="text-[11px] font-medium text-secondary">0</span>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Minimalist Logo -->
+                <div class="flex flex-col items-center mb-10">
+                    <div class="w-16 h-16 bg-primary text-white rounded-[20px] flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+                        <i class="ph-light ph-user-focus text-3xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-primary">AnonBot</h1>
+                    <p class="text-secondary text-[13px] mt-1">Koneksi privat & profesional.</p>
+                </div>
                 
-                <h1 class="text-2xl font-bold tracking-tight mb-1 text-slate-900 text-center">AnonBot</h1>
-                <p class="text-slate-500 text-[14px] mb-8 text-center px-2">Temukan teman ngobrol baru secara rahasia dan aman.</p>
-                
-                <!-- Kamu -->
-                <div class="mb-6 bg-slate-50 p-4 rounded-3xl border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3 text-center">Identitas Kamu</p>
+                <!-- Identitas Kamu -->
+                <div class="mb-6">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2.5 px-1">Identitas Anda</p>
                     <div class="grid grid-cols-2 gap-3">
-                        <button onclick="setMyGender('M')" id="my-M" class="flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-blue-500 bg-blue-50 text-blue-700 shadow-sm shadow-blue-500/20">
-                            <i class="ph-fill ph-gender-male text-2xl"></i>
-                            <span class="text-sm font-bold">Cowok</span>
+                        <button onclick="setMyGender('M')" id="my-M" class="premium-toggle active flex items-center justify-center gap-2 p-3.5 rounded-xl">
+                            <i class="ph ph-gender-male text-lg"></i>
+                            <span class="text-[13px] font-semibold">Pria</span>
                         </button>
-                        <button onclick="setMyGender('F')" id="my-F" class="flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50">
-                            <i class="ph-fill ph-gender-female text-2xl"></i>
-                            <span class="text-sm font-bold">Cewek</span>
+                        <button onclick="setMyGender('F')" id="my-F" class="premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl">
+                            <i class="ph ph-gender-female text-lg"></i>
+                            <span class="text-[13px] font-semibold">Wanita</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Nyari -->
-                <div class="mb-8 bg-slate-50 p-4 rounded-3xl border border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3 text-center">Mencari Pasangan</p>
+                <!-- Mencari -->
+                <div class="mb-10">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-2.5 px-1">Mencari Pasangan</p>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setTargetGender('F')" id="target-F" class="flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50">
-                            <i class="ph-fill ph-gender-female text-xl mb-1"></i>
-                            <span class="text-xs font-bold">Cewek</span>
+                        <button onclick="setTargetGender('F')" id="target-F" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1">
+                            <i class="ph ph-gender-female text-lg"></i>
+                            <span class="text-[11px] font-semibold tracking-wide">WANITA</span>
                         </button>
-                        <button onclick="setTargetGender('M')" id="target-M" class="flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50">
-                            <i class="ph-fill ph-gender-male text-xl mb-1"></i>
-                            <span class="text-xs font-bold">Cowok</span>
+                        <button onclick="setTargetGender('M')" id="target-M" class="premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1">
+                            <i class="ph ph-gender-male text-lg"></i>
+                            <span class="text-[11px] font-semibold tracking-wide">PRIA</span>
                         </button>
-                        <button onclick="setTargetGender('A')" id="target-A" class="flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-brand-500 bg-brand-50 text-brand-700 shadow-sm shadow-brand-500/20">
-                            <i class="ph-fill ph-users text-xl mb-1"></i>
-                            <span class="text-xs font-bold">Bebas</span>
+                        <button onclick="setTargetGender('A')" id="target-A" class="premium-toggle active flex flex-col items-center justify-center py-3 rounded-xl gap-1">
+                            <i class="ph ph-users text-lg"></i>
+                            <span class="text-[11px] font-semibold tracking-wide">BEBAS</span>
                         </button>
                     </div>
                 </div>
                 
-                <button id="startBtn" class="w-full bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2">
-                    <i class="ph-bold ph-radar text-xl"></i> Mulai Pencarian
+                <button id="startBtn" class="w-full bg-primary hover:bg-slate-800 active:scale-[0.98] text-white font-medium text-[15px] py-4 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                    Mulai Pencarian <i class="ph-bold ph-arrow-right text-sm"></i>
                 </button>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- 2. LAYAR CHAT (Termasuk status Searching) -->
+        <!-- 2. LAYAR CHAT ROOM -->
         <!-- ========================================== -->
-        <div id="chatScreen" class="screen flex-col bg-chat-pattern">
+        <div id="chatScreen" class="screen flex-col bg-surface">
             
-            <!-- Header Chat -->
-            <div class="pt-[calc(env(safe-area-inset-top)+8px)] pb-3 px-3 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between shrink-0 z-30 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <button id="backBtn" class="p-2 -mr-1 text-slate-500 active:text-slate-800 transition-colors">
-                        <i class="ph-bold ph-arrow-left text-xl"></i>
-                    </button>
-                    <div id="chatAvatarBg" class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center transition-colors">
-                        <i id="chatAvatarIcon" class="ph-fill ph-user-mask text-xl text-slate-400"></i>
-                    </div>
-                    <div>
-                        <h2 id="chatTitle" class="font-bold text-[15px] text-slate-900 leading-tight">Sistem Bot</h2>
-                        <p id="chatStatus" class="text-[11.5px] font-semibold text-brand-500 transition-all">Siap mencari...</p>
-                    </div>
+            <!-- Header Chat (Ultra Clean) -->
+            <div class="pt-[calc(env(safe-area-inset-top)+12px)] pb-3 px-4 bg-white/90 backdrop-blur-md border-b border-borderlight flex items-center justify-between shrink-0 z-30">
+                <button id="backBtn" class="p-2 -ml-2 text-secondary hover:text-primary active:bg-slate-100 rounded-full transition-colors z-10 flex items-center">
+                    <i class="ph-regular ph-caret-left text-2xl"></i>
+                </button>
+                
+                <div class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center">
+                    <h2 class="font-semibold text-[15px] text-primary tracking-tight flex items-center gap-1.5">
+                        <i class="ph-fill ph-lock-key text-[12px] text-slate-300"></i> AnonBot
+                    </h2>
+                    <p id="chatStatus" class="text-[11px] font-medium text-slate-400 transition-all">Menyiapkan koneksi...</p>
                 </div>
                 
-                <div class="flex gap-2">
-                    <button id="nextBtn" class="hidden px-4 h-9 flex items-center justify-center bg-slate-100 text-slate-700 font-bold text-[13px] rounded-full active:bg-slate-200 transition-all">
-                        Skip <i class="ph-bold ph-fast-forward ml-1.5"></i>
-                    </button>
-                </div>
+                <button id="nextBtn" class="hidden px-3.5 h-8 flex items-center justify-center bg-white border border-borderlight text-secondary hover:text-primary hover:bg-slate-50 font-medium text-[12px] rounded-full active:scale-95 transition-all z-10 shadow-sm">
+                    Lewati <i class="ph-bold ph-fast-forward ml-1.5 text-[10px]"></i>
+                </button>
             </div>
 
             <!-- Pesan / Loading Area -->
             <div id="messagesContainer" class="flex-1 overflow-y-auto hide-scrollbar px-4 py-4 flex flex-col z-10 relative">
                 
-                <!-- Radar Pencarian -->
+                <!-- Searching UI Minimalist -->
                 <div id="searchUI" class="flex-1 flex flex-col items-center justify-center text-center hidden">
-                    <div class="w-24 h-24 relative flex items-center justify-center mb-6">
-                        <div class="radar-pulse"></div>
-                        <div class="radar-pulse" style="animation-delay: 0.75s;"></div>
-                        <div class="w-14 h-14 bg-brand-500 rounded-full flex items-center justify-center relative z-10 shadow-lg shadow-brand-500/40">
-                            <i class="ph-bold ph-radar text-white text-3xl"></i>
+                    <div class="w-20 h-20 relative flex items-center justify-center mb-8">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring" style="animation-delay: 0.75s;"></div>
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center relative z-10 shadow-lg shadow-primary/20">
+                            <i class="ph-light ph-magnifying-glass text-white text-xl"></i>
                         </div>
                     </div>
-                    <h3 class="text-slate-900 font-bold text-lg mb-1">Memindai Jaringan</h3>
-                    <p id="searchSubText" class="text-slate-500 text-sm font-medium">Mencari Cowok/Cewek...</p>
-                    <button id="cancelSearchBtn" class="mt-8 px-6 py-2.5 rounded-full bg-rose-50 text-rose-600 text-sm font-bold active:bg-rose-100 transition-colors">
-                        Batalkan Pencarian
+                    <h3 class="text-primary font-semibold text-[16px] tracking-tight mb-1">Mencari Pasangan</h3>
+                    <p id="searchSubText" class="text-secondary text-[13px]">Mengamankan koneksi acak...</p>
+                    <button id="cancelSearchBtn" class="mt-8 px-5 py-2.5 rounded-full bg-white border border-borderlight text-secondary text-[12px] font-semibold active:bg-slate-50 transition-colors shadow-sm">
+                        Batalkan
                     </button>
                 </div>
 
                 <!-- Chat Area -->
                 <div id="messagesList" class="flex flex-col mt-auto w-full pb-2">
-                    <!-- Pesan chat muncul di sini -->
+                    <!-- Typing Indicator -->
+                    <div id="typingIndicator" class="hidden flex w-full justify-start mb-2 mt-1 msg-enter">
+                        <div class="bg-white border border-borderlight px-3.5 py-3 rounded-[18px] rounded-tl-sm shadow-sm flex items-center gap-1">
+                            <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
+                            <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
+                            <div class="typing-dot w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Input Area -->
-            <form id="chatForm" class="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-white border-t border-slate-200 shrink-0 z-30 transition-opacity">
+            <form id="chatForm" class="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+12px)] bg-white border-t border-borderlight shrink-0 z-30 transition-opacity">
                 <div class="flex items-end gap-2">
-                    <div class="flex-1 bg-slate-100 rounded-3xl flex items-center px-4 py-1.5 min-h-[44px]">
-                        <textarea id="chatInput" rows="1" placeholder="Ketik pesan rahasia..." autocomplete="off" disabled
-                            class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-500 max-h-24 resize-none hide-scrollbar py-1.5 disabled:opacity-50"></textarea>
+                    <div class="flex-1 bg-surface border border-borderlight rounded-2xl flex items-center px-4 py-1 min-h-[44px] transition-colors focus-within:border-slate-300 focus-within:bg-white">
+                        <textarea id="chatInput" rows="1" placeholder="Pesan..." autocomplete="off" disabled
+                            class="w-full bg-transparent text-[14.5px] text-primary placeholder:text-slate-400 max-h-24 py-2.5 disabled:opacity-50"></textarea>
                     </div>
-                    <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-brand-500 text-white rounded-full flex items-center justify-center shrink-0 disabled:bg-slate-200 disabled:text-slate-400 transition-colors self-end mb-[1px]">
-                        <i class="ph-fill ph-paper-plane-right text-xl -ml-0.5"></i>
+                    <button type="submit" id="sendBtn" disabled class="w-11 h-11 bg-primary text-white rounded-2xl flex items-center justify-center shrink-0 disabled:bg-slate-100 disabled:text-slate-300 transition-colors self-end mb-[1px]">
+                        <i class="ph-fill ph-paper-plane-tilt text-xl"></i>
                     </button>
                 </div>
             </form>
@@ -195,66 +223,72 @@
         
         // --- STATE APLIKASI ---
         const myId = Math.random().toString(36).substring(2, 12);
-        let myGender = 'M'; // Default
-        let targetGender = 'A'; // Default
+        let myGender = 'M';
+        let targetGender = 'A';
         
         let ably = null;
+        let globalStatsChannel = null;
         let myPersonalChannel = null;
         let waitingChannel = null;
         let activeRoomChannel = null;
         
         let isSearching = false;
         let typingTimeout = null;
+        let autoSkipTimer = null;
 
         const els = {
             home: document.getElementById('homeScreen'), chat: document.getElementById('chatScreen'),
             searchUI: document.getElementById('searchUI'), searchSub: document.getElementById('searchSubText'),
             msgList: document.getElementById('messagesList'), msgContainer: document.getElementById('messagesContainer'),
             chatInput: document.getElementById('chatInput'), sendBtn: document.getElementById('sendBtn'),
-            chatTitle: document.getElementById('chatTitle'), chatStatus: document.getElementById('chatStatus'),
-            chatAvatarBg: document.getElementById('chatAvatarBg'), chatAvatarIcon: document.getElementById('chatAvatarIcon'),
-            nextBtn: document.getElementById('nextBtn')
+            chatStatus: document.getElementById('chatStatus'), nextBtn: document.getElementById('nextBtn'),
+            typingIndicator: document.getElementById('typingIndicator')
         };
 
-        // --- GENDER UI LOGIC ---
+        // --- GENDER UI LOGIC (Premium Toggles) ---
         function setMyGender(g) {
             myGender = g;
-            const btnM = document.getElementById('my-M');
-            const btnF = document.getElementById('my-F');
-            
-            if(g === 'M') {
-                btnM.className = "flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-blue-500 bg-blue-50 text-blue-700 shadow-sm shadow-blue-500/20";
-                btnF.className = "flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50";
-            } else {
-                btnF.className = "flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-rose-500 bg-rose-50 text-rose-700 shadow-sm shadow-rose-500/20";
-                btnM.className = "flex flex-col items-center gap-2 p-3.5 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50";
-            }
+            document.getElementById('my-M').className = `premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl ${g === 'M' ? 'active' : ''}`;
+            document.getElementById('my-F').className = `premium-toggle flex items-center justify-center gap-2 p-3.5 rounded-xl ${g === 'F' ? 'active' : ''}`;
+            if(globalStatsChannel) globalStatsChannel.presence.update({ g: myGender });
         }
 
         function setTargetGender(g) {
             targetGender = g;
             ['M', 'F', 'A'].forEach(val => {
-                const btn = document.getElementById(`target-${val}`);
-                if(val === g) {
-                    if(val === 'M') btn.className = "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-blue-500 bg-blue-50 text-blue-700 shadow-sm shadow-blue-500/20";
-                    else if(val === 'F') btn.className = "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-rose-500 bg-rose-50 text-rose-700 shadow-sm shadow-rose-500/20";
-                    else btn.className = "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-brand-500 bg-brand-50 text-brand-700 shadow-sm shadow-brand-500/20";
-                } else {
-                    btn.className = "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all border-slate-200 bg-white text-slate-400 hover:bg-slate-50";
-                }
+                document.getElementById(`target-${val}`).className = `premium-toggle flex flex-col items-center justify-center py-3 rounded-xl gap-1 ${val === g ? 'active' : ''}`;
             });
         }
 
-        // --- INISIALISASI ABLY ---
+        // --- INISIALISASI ABLY & LIVE STATS ---
         ably = new Ably.Realtime({ key: ABLY_KEY, clientId: myId });
         
+        globalStatsChannel = ably.channels.get('global-anon-stats-v3'); // v3 for clean version
+        globalStatsChannel.presence.enter({ g: myGender });
+        
+        const updateLiveStats = () => {
+            globalStatsChannel.presence.get((err, members) => {
+                if(err) return;
+                let m = 0; let f = 0;
+                members.forEach(member => {
+                    if(member.data && member.data.g === 'M') m++;
+                    else if(member.data && member.data.g === 'F') f++;
+                });
+                document.getElementById('totalOnline').textContent = `${members.length} ONLINE`;
+                document.getElementById('maleOnline').textContent = m;
+                document.getElementById('femaleOnline').textContent = f;
+            });
+        };
+        globalStatsChannel.presence.subscribe(() => updateLiveStats());
+        setTimeout(updateLiveStats, 500); // initial fetch
+
         myPersonalChannel = ably.channels.get('anon-user-' + myId);
         myPersonalChannel.subscribe('match-invite', (msg) => {
             if (isSearching) joinRoom(msg.data.roomId, msg.data.partnerGender);
         });
 
-        waitingChannel = ably.channels.get('bot-waiting-room');
-        waitingChannel.presence.subscribe('enter', (member) => {
+        waitingChannel = ably.channels.get('bot-waiting-room-v3');
+        waitingChannel.presence.subscribe('enter', () => {
             if (isSearching) checkMatches();
         });
 
@@ -266,34 +300,33 @@
         }
 
         function setChatUIState(state, data = null) {
+            clearTimeout(autoSkipTimer);
+            hideTypingIndicator();
+
             if(state === 'searching') {
-                els.searchUI.classList.remove('hidden'); els.msgList.classList.add('hidden');
+                els.searchUI.classList.remove('hidden'); 
+                els.msgList.style.display = 'none'; 
                 els.chatInput.disabled = true; els.sendBtn.disabled = true; els.nextBtn.classList.add('hidden');
-                els.chatTitle.textContent = "Radar AnonBot"; 
-                els.chatStatus.textContent = "Mencari pasangan...";
-                els.chatStatus.className = "text-[11.5px] font-semibold text-brand-500 animate-pulse";
-                els.chatAvatarBg.className = "w-10 h-10 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center";
-                els.chatAvatarIcon.className = "ph-bold ph-radar text-xl text-brand-500 animate-spin-slow";
                 
-                const tName = targetGender === 'M' ? 'Cowok' : targetGender === 'F' ? 'Cewek' : 'Pasangan Acak';
-                els.searchSub.textContent = `Mencari ${tName} untukmu...`;
+                els.chatStatus.textContent = "Mencari jaringan...";
+                els.chatStatus.className = "text-[11px] font-medium text-slate-400 animate-pulse";
+                
+                const tName = targetGender === 'M' ? 'Pria' : targetGender === 'F' ? 'Wanita' : 'Pria/Wanita';
+                els.searchSub.textContent = `Menghubungkan dengan ${tName}...`;
             } 
             else if (state === 'connected') {
-                els.searchUI.classList.add('hidden'); els.msgList.classList.remove('hidden');
+                els.searchUI.classList.add('hidden'); 
+                els.msgList.style.display = 'flex'; 
                 els.chatInput.disabled = false; els.nextBtn.classList.remove('hidden');
+                els.chatInput.focus();
                 
-                const pGender = data.partnerGender;
-                els.chatTitle.textContent = pGender === 'M' ? "Cowok Asing" : pGender === 'F' ? "Cewek Asing" : "Orang Asing";
-                els.chatStatus.textContent = "Online - Terhubung";
-                els.chatStatus.className = "text-[11.5px] font-bold text-emerald-500";
-                
-                els.chatAvatarBg.className = `w-10 h-10 rounded-full flex items-center justify-center ${pGender === 'M' ? 'bg-blue-100 border border-blue-200' : 'bg-rose-100 border border-rose-200'}`;
-                els.chatAvatarIcon.className = `text-xl ${pGender === 'M' ? 'ph-fill ph-gender-male text-blue-500' : 'ph-fill ph-gender-female text-rose-500'}`;
+                els.chatStatus.innerHTML = '<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full inline-block mr-1"></span> Terhubung';
+                els.chatStatus.className = "text-[11px] font-medium text-slate-500 flex items-center justify-center";
             }
             else if (state === 'disconnected') {
                 els.chatInput.disabled = true; els.sendBtn.disabled = true;
-                els.chatStatus.textContent = "Obrolan Berakhir";
-                els.chatStatus.className = "text-[11.5px] font-bold text-rose-500";
+                els.chatStatus.textContent = "Koneksi terputus";
+                els.chatStatus.className = "text-[11px] font-medium text-rose-500";
             }
         }
 
@@ -303,13 +336,17 @@
         document.getElementById('nextBtn').addEventListener('click', () => { leaveCurrentRoom(); startSearch(); });
         document.getElementById('cancelSearchBtn').addEventListener('click', cancelSearch);
         document.getElementById('backBtn').addEventListener('click', () => {
+            clearTimeout(autoSkipTimer);
             if(isSearching) cancelSearch(); else { leaveCurrentRoom(); switchScreen(false); }
         });
 
         function startSearch() {
             if(isSearching) return;
             isSearching = true;
-            els.msgList.innerHTML = '';
+            
+            const msgs = els.msgList.querySelectorAll('.chat-bubble, .sys-msg');
+            msgs.forEach(m => m.remove());
+            
             switchScreen(true);
             setChatUIState('searching');
 
@@ -364,30 +401,36 @@
             
             setChatUIState('connected', { partnerGender });
             
-            // Welcome Message
-            const hiName = partnerGender === 'M' ? 'Cowok' : 'Cewek';
-            appendSystemMsg(`Kamu terhubung dengan seorang <b>${hiName}</b>. Ucapkan salam!`);
+            const pName = partnerGender === 'M' ? 'PRIA' : 'WANITA';
+            appendSystemMsg(`TERHUBUNG DENGAN SEORANG ${pName}`);
 
             activeRoomChannel.subscribe('message', (msg) => {
-                if (msg.clientId !== myId) appendMessage(msg.data.text, false);
+                if (msg.clientId !== myId) {
+                    hideTypingIndicator();
+                    appendMessage(msg.data.text, false);
+                }
             });
 
             activeRoomChannel.subscribe('typing', (msg) => {
                 if (msg.clientId !== myId) {
-                    els.chatStatus.textContent = "sedang mengetik...";
-                    els.chatStatus.className = "text-[11.5px] font-bold text-brand-500";
+                    els.typingIndicator.classList.remove('hidden');
+                    scrollToBottom();
                     clearTimeout(typingTimeout);
-                    typingTimeout = setTimeout(() => { 
-                        els.chatStatus.textContent = "Online - Terhubung"; 
-                        els.chatStatus.className = "text-[11.5px] font-bold text-emerald-500"; 
-                    }, 1500);
+                    typingTimeout = setTimeout(() => { hideTypingIndicator(); }, 2000);
                 }
             });
 
             activeRoomChannel.presence.subscribe('leave', (member) => {
                 if (member.clientId !== myId) {
-                    appendSystemMsg("Orang asing telah mengakhiri obrolan.");
+                    appendSystemMsg("PARTNER MENINGGALKAN OBROLAN");
                     setChatUIState('disconnected');
+                    
+                    autoSkipTimer = setTimeout(() => {
+                        if(activeRoomChannel !== null) {
+                            leaveCurrentRoom();
+                            startSearch();
+                        }
+                    }, 1200); 
                 }
             });
         }
@@ -402,6 +445,10 @@
 
 
         // --- CHAT INPUT & BUBBLES ---
+        function hideTypingIndicator() {
+            els.typingIndicator.classList.add('hidden');
+        }
+
         els.chatInput.addEventListener('input', function() {
             this.style.height = '24px'; this.style.height = (this.scrollHeight) + 'px';
             els.sendBtn.disabled = !this.value.trim();
@@ -424,27 +471,34 @@
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
             const div = document.createElement('div');
             
-            div.className = `flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-[6px]`;
+            div.className = `chat-bubble flex w-full msg-enter ${isMe ? 'justify-end' : 'justify-start'} mb-2`;
             div.innerHTML = `
-                <div class="relative max-w-[85%] px-3.5 pt-2 pb-1.5 shadow-sm 
-                    ${isMe ? 'bg-brand-500 text-white rounded-[20px] rounded-br-[4px]' : 'bg-white border border-slate-200 text-slate-800 rounded-[20px] rounded-tl-[4px]'}">
-                    <div class="text-[15px] leading-[1.4] break-words pr-1">${text}</div>
-                    <div class="text-[9.5px] text-right mt-0.5 ${isMe ? 'text-brand-100' : 'text-slate-400'}">${time}</div>
+                <div class="relative max-w-[75%] px-3.5 py-2.5 shadow-sm 
+                    ${isMe ? 'bg-primary text-white rounded-[18px] rounded-br-sm' : 'bg-white border border-borderlight text-primary rounded-[18px] rounded-tl-sm'}">
+                    <div class="text-[14.5px] leading-relaxed break-words">${text}</div>
+                    <div class="text-[9px] text-right mt-1 ${isMe ? 'text-slate-400' : 'text-slate-400'} font-medium tracking-wide">${time}</div>
                 </div>`;
             
-            els.msgList.appendChild(div);
+            els.msgList.insertBefore(div, els.typingIndicator);
             scrollToBottom();
         }
 
+        // Minimalist Typographic System Message
         function appendSystemMsg(text) {
             const div = document.createElement('div');
-            div.className = "flex justify-center my-4";
-            div.innerHTML = `<span class="bg-slate-100 text-slate-500 text-[11.5px] font-semibold px-4 py-1.5 rounded-full border border-slate-200">${text}</span>`;
-            els.msgList.appendChild(div);
+            div.className = "sys-msg w-full flex items-center justify-center my-5 opacity-70";
+            div.innerHTML = `
+                <div class="h-px bg-borderlight flex-1"></div>
+                <span class="px-3 text-[9.5px] text-secondary font-bold tracking-[0.1em] uppercase">${text}</span>
+                <div class="h-px bg-borderlight flex-1"></div>
+            `;
+            els.msgList.insertBefore(div, els.typingIndicator);
             scrollToBottom();
         }
 
-        function scrollToBottom() { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }
+        function scrollToBottom() { 
+            setTimeout(() => { els.msgContainer.scrollTop = els.msgContainer.scrollHeight; }, 10);
+        }
 
     </script>
 </body>
